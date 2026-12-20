@@ -1,0 +1,54 @@
+# Markdown Preview Studio
+
+**Read what your coding agent wrote, faster.** Plans, specs, `AGENTS.md` and READMEs get a preview that shows what changed, tracks tasks and is pleasant to read. It works inside VS Code's built-in Markdown preview, so there is no new editor to learn.
+
+![The same document in the Paper and Synth themes](images/hero.png)
+
+## See what changed
+
+When an agent rewrites a file, the new parts are marked in the text and in the table of contents. Jump between them, then choose **Mark as read**. Marks stay until you do, even if you close the file. What you type yourself is not marked.
+
+![New paragraphs marked in a plan, with task progress](images/changes.png)
+
+## Point your agent at the right lines
+
+Select text and choose **Copy for agent**. You get a quote with the file name and line numbers, ready to paste into any agent:
+
+```text
+In docs/plan.md, line 37:
+
+> Two people may edit the same item at once. The last change wins.
+```
+
+![Selected text with the Copy for agent button](images/copy-for-agent.png)
+
+## Everything else
+
+- **Task progress:** `- [ ]` lists become checkboxes, with a count for the file and for each section.
+- **One-click copy:** code blocks, inline code, or a whole section as Markdown. Shell prompts (`$`) and printed output are left out.
+- **Table of contents** that follows you as you scroll. Switch it on or off in the corner.
+- **Fold sections** you don't need right now.
+- **Size:** a rough token estimate for the file. Click it to see each section.
+- **Right to left:** Hebrew, Arabic and English paragraphs each get the right direction.
+- **Seven themes:** Auto, Paper, Sand, Blossom, Midnight, Forest and Synth.
+
+![Six of the themes](images/themes.png)
+
+## Use
+
+Open a `.md` file and press `Cmd+Shift+V` (`Ctrl+Shift+V` on Windows and Linux).
+
+Nothing showing? Another extension, such as Markdown Preview Enhanced, may be opening its own preview. Run **Markdown: Open Preview** from the Command Palette.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `markdownPreviewStudio.theme` | `paper` | `auto`, `paper`, `sand`, `blossom`, `midnight`, `forest` or `synth` |
+| `markdownPreviewStudio.contents` | `true` | Show the table of contents |
+| `markdownPreviewStudio.trackChanges` | `true` | Mark what changed since you last read the file |
+| `markdownPreviewStudio.autoDirection` | `true` | Set the direction of each paragraph by its language |
+
+## Privacy
+
+Nothing leaves your computer. The extension makes no network requests.

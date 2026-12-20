@@ -1,0 +1,103 @@
+{
+  "name": "markdown-preview-studio",
+  "displayName": "Markdown Preview Studio",
+  "description": "Read what your coding agent wrote: see what changed, copy for your agent, track tasks, themes and table of contents. Works in VS Code's built-in Markdown preview.",
+  "version": "1.0.1",
+  "publisher": "lital-hagayan",
+  "author": "Lital Hagayan",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1b1330",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "Themes",
+    "AI"
+  ],
+  "keywords": [
+    "markdown",
+    "markdown preview",
+    "preview",
+    "copy",
+    "table of contents",
+    "toc",
+    "theme",
+    "ai agent",
+    "claude code",
+    "agents.md",
+    "claude.md",
+    "rtl"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "markdown-it": "^15.1.0",
+    "morphdom": "^2.7.8"
+  },
+  "contributes": {
+    "markdown.markdownItPlugins": true,
+    "markdown.previewScripts": [
+      "./media/preview.js"
+    ],
+    "markdown.previewStyles": [
+      "./media/themes.css",
+      "./media/preview.css"
+    ],
+    "commands": [
+      {
+        "command": "markdownPreviewStudio.chooseTheme",
+        "title": "Choose Preview Theme",
+        "category": "Markdown Preview Studio"
+      },
+      {
+        "command": "markdownPreviewStudio.toggleContents",
+        "title": "Toggle Table of Contents",
+        "category": "Markdown Preview Studio"
+      }
+    ],
+    "configuration": {
+      "title": "Markdown Preview Studio",
+      "properties": {
+        "markdownPreviewStudio.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "paper",
+            "sand",
+            "blossom",
+            "midnight",
+            "forest",
+            "synth"
+          ],
+          "default": "paper",
+          "description": "Theme of the Markdown preview. 'auto' follows the VS Code color theme."
+        },
+        "markdownPreviewStudio.contents": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the table of contents next to the document."
+        },
+        "markdownPreviewStudio.trackChanges": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark what an agent or another program changed since you last marked the file as read. Your own typing is not marked."
+        },
+        "markdownPreviewStudio.autoDirection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Set each paragraph right-to-left or left-to-right by the language most of it is written in."
+        }
+      }
+    }
+  }
+}

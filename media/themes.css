@@ -1,0 +1,43 @@
+/* Every theme is just this list of colors. To add one: copy a block, rename it,
+   then add its id to THEMES in preview.js and extension.js, and to package.json. */
+
+body.vscode-body[data-mdp-theme="auto"] {
+  --bg: var(--vscode-editor-background);
+  --text: var(--vscode-editor-foreground);
+  --heading: var(--vscode-editor-foreground);
+  --muted: var(--vscode-descriptionForeground, #888);
+  --accent: var(--vscode-textLink-foreground);
+  --line: var(--vscode-widget-border, #8885);
+  --code-bg: var(--vscode-textCodeBlock-background, #8882);
+  --panel: var(--vscode-editorWidget-background);
+}
+body.vscode-body[data-mdp-theme="paper"] {
+  --bg: #ffffff; --text: #2b2f36; --heading: #14171c; --muted: #626a75; --accent: #2457d6; --line: #dfe3e8;
+  --code-bg: #f5f7f9; --panel: #ffffff;
+  --c-key: #b3261e; --c-str: #136c43; --c-num: #2457d6; --c-fn: #7338b8; --c-com: #626a75;
+}
+body.vscode-body[data-mdp-theme="sand"] {
+  --bg: #f6efe0; --text: #463c2e; --heading: #2c2419; --muted: #6c5e47; --accent: #a04414; --line: #ddd0b5;
+  --code-bg: #ece2cc; --panel: #fbf6ea;
+  --c-key: #a04414; --c-str: #4e6413; --c-num: #1f6077; --c-fn: #844067; --c-com: #6f624b;
+}
+body.vscode-body[data-mdp-theme="blossom"] {
+  --bg: #fff8fa; --text: #47303b; --heading: #2f1a25; --muted: #85606f; --accent: #bd2b68; --line: #f0d3de;
+  --code-bg: #fcebf1; --panel: #ffffff;
+  --c-key: #bd2b68; --c-str: #2b6b55; --c-num: #6a48b8; --c-fn: #a1480f; --c-com: #85606f;
+}
+body.vscode-body[data-mdp-theme="midnight"] {
+  --bg: #0f1626; --text: #cbd5e8; --heading: #f2f6ff; --muted: #8b9abb; --accent: #78b0ff; --line: #26324c;
+  --code-bg: #172138; --panel: #18233b;
+  --c-key: #ff93a8; --c-str: #94dfae; --c-num: #ffc67c; --c-fn: #9cc2ff; --c-com: #8b9abb;
+}
+body.vscode-body[data-mdp-theme="forest"] {
+  --bg: #12201b; --text: #cadbd0; --heading: #f0f7ea; --muted: #8dab9b; --accent: #e6bd5c; --line: #294438;
+  --code-bg: #1a2e26; --panel: #1c3229;
+  --c-key: #f0a184; --c-str: #b4dc85; --c-num: #e6bd5c; --c-fn: #86d6c4; --c-com: #8dab9b;
+}
+body.vscode-body[data-mdp-theme="synth"] {
+  --bg: #1b1330; --text: #dcd2f2; --heading: #ffffff; --muted: #a596cb; --accent: #ff7ac6; --line: #3b2b62;
+  --code-bg: #261b44; --panel: #2a1e4b;
+  --c-key: #ff7ac6; --c-str: #77ebd2; --c-num: #ffc46b; --c-fn: #a9b4ff; --c-com: #a596cb;
+}
