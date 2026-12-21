@@ -65,7 +65,7 @@ class Preview {
     return this;
   }
   get marked() { return [...this.document.querySelectorAll('.mdp-new')].map((node) => node.textContent.replace(/\s+/g, ' ').trim()); }
-  get bar() { const pill = this.document.querySelector('.mdp-changes'); return pill.hidden ? '' : pill.querySelector('span').textContent; }
+  get bar() { const pill = this.document.querySelector('.mdp-changes'); return pill.hidden ? '' : pill.querySelector('[role="status"]').textContent; }
   get storage() {
     const out = {}, store = this.window.localStorage;
     for (let i = 0; i < store.length; i++) out[store.key(i)] = store.getItem(store.key(i));
