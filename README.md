@@ -30,9 +30,9 @@ In docs/plan.md, line 37:
 - **Fold sections** you don't need right now.
 - **Size:** a rough token estimate for the file. Click it to see each section.
 - **Right to left:** Hebrew, Arabic and English paragraphs each get the right direction.
-- **Seven themes:** Auto, Paper, Sand, Blossom, Midnight, Forest and Synth.
+- **Twelve themes:** Auto, Paper, Sand, Blossom, Mono, Ocean, Mint, Midnight, Forest, Synth, Dusk and High Contrast.
 
-![Six of the themes](images/themes.png)
+![All twelve themes](images/themes.png)
 
 ## Use
 
@@ -44,7 +44,7 @@ Nothing showing? Another extension, such as Markdown Preview Enhanced, may be op
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `markdownPreviewStudio.theme` | `paper` | `auto`, `paper`, `sand`, `blossom`, `midnight`, `forest` or `synth` |
+| `markdownPreviewStudio.theme` | `paper` | `auto`, `paper`, `sand`, `blossom`, `mono`, `ocean`, `mint`, `midnight`, `forest`, `synth`, `dusk` or `contrast` |
 | `markdownPreviewStudio.contents` | `true` | Show the table of contents |
 | `markdownPreviewStudio.trackChanges` | `true` | Mark what changed since you last read the file |
 | `markdownPreviewStudio.autoDirection` | `true` | Set the direction of each paragraph by its language |

@@ -60,6 +60,54 @@ body.vscode-body[data-mdp-theme='blossom'] {
   --c-com: #85606f;
   --current: #d6337a;
 }
+body.vscode-body[data-mdp-theme='mono'] {
+  --bg: #ffffff;
+  --text: #1f1f1f;
+  --heading: #000000;
+  --muted: #5c5c5c;
+  --accent: #1f1f1f;
+  --line: #e2e2e2;
+  --code-bg: #f4f4f4;
+  --panel: #ffffff;
+  --c-key: #000000;
+  --c-str: #4a4a4a;
+  --c-num: #2e2e2e;
+  --c-fn: #000000;
+  --c-com: #6b6b6b;
+  --current: #000000;
+}
+body.vscode-body[data-mdp-theme='ocean'] {
+  --bg: #f3f9fb;
+  --text: #213a45;
+  --heading: #0e2a36;
+  --muted: #4d6974;
+  --accent: #0a7189;
+  --line: #cfe3ea;
+  --code-bg: #e4f1f5;
+  --panel: #ffffff;
+  --c-key: #a8285a;
+  --c-str: #2c6e36;
+  --c-num: #0a6587;
+  --c-fn: #6a40ad;
+  --c-com: #526e79;
+  --current: #0590b0;
+}
+body.vscode-body[data-mdp-theme='mint'] {
+  --bg: #f2faf6;
+  --text: #26413a;
+  --heading: #10302a;
+  --muted: #4c6760;
+  --accent: #0d7055;
+  --line: #cde6dc;
+  --code-bg: #e3f3ec;
+  --panel: #ffffff;
+  --c-key: #a02f69;
+  --c-str: #2c641c;
+  --c-num: #1b6584;
+  --c-fn: #7447aa;
+  --c-com: #4f6b64;
+  --current: #108a68;
+}
 body.vscode-body[data-mdp-theme='midnight'] {
   --bg: #0f1626;
   --text: #cbd5e8;
@@ -109,39 +157,6 @@ body.vscode-body[data-mdp-theme='synth'] {
   --c-com: #a596cb;
   --current: #ffb0dc;
 }
-
-body.vscode-body[data-mdp-theme='mono'] {
-  --bg: #ffffff;
-  --text: #1f1f1f;
-  --heading: #000000;
-  --muted: #5c5c5c;
-  --accent: #1f1f1f;
-  --line: #e2e2e2;
-  --code-bg: #f4f4f4;
-  --panel: #ffffff;
-  --c-key: #000000;
-  --c-str: #4a4a4a;
-  --c-num: #2e2e2e;
-  --c-fn: #000000;
-  --c-com: #6b6b6b;
-  --current: #000000;
-}
-body.vscode-body[data-mdp-theme='ocean'] {
-  --bg: #f3f9fb;
-  --text: #213a45;
-  --heading: #0e2a36;
-  --muted: #4d6974;
-  --accent: #0a7189;
-  --line: #cfe3ea;
-  --code-bg: #e4f1f5;
-  --panel: #ffffff;
-  --c-key: #a8285a;
-  --c-str: #2c6e36;
-  --c-num: #0a6587;
-  --c-fn: #6a40ad;
-  --c-com: #526e79;
-  --current: #0590b0;
-}
 body.vscode-body[data-mdp-theme='dusk'] {
   --bg: #231a20;
   --text: #e6d8d2;
@@ -157,22 +172,6 @@ body.vscode-body[data-mdp-theme='dusk'] {
   --c-fn: #8fc8ff;
   --c-com: #a8948e;
   --current: #ffc08f;
-}
-body.vscode-body[data-mdp-theme='mint'] {
-  --bg: #f2faf6;
-  --text: #26413a;
-  --heading: #10302a;
-  --muted: #4c6760;
-  --accent: #0d7055;
-  --line: #cde6dc;
-  --code-bg: #e3f3ec;
-  --panel: #ffffff;
-  --c-key: #a02f69;
-  --c-str: #2c641c;
-  --c-num: #1b6584;
-  --c-fn: #7447aa;
-  --c-com: #4f6b64;
-  --current: #108a68;
 }
 body.vscode-body[data-mdp-theme='contrast'] {
   --bg: #000000;

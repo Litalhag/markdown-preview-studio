@@ -6,13 +6,13 @@ const THEMES = [
   ['paper', 'Paper', 'Clean white'],
   ['sand', 'Sand', 'Warm and easy on the eyes'],
   ['blossom', 'Blossom', 'Light, with berry accents'],
+  ['mono', 'Mono', 'Black and white'],
+  ['ocean', 'Ocean', 'Light, with sea blues'],
+  ['mint', 'Mint', 'Light and calm green'],
   ['midnight', 'Midnight', 'Deep blue'],
   ['forest', 'Forest', 'Dark green'],
   ['synth', 'Synth', 'Purple studio lights'],
-  ['mono', 'Mono', 'Black and white'],
-  ['ocean', 'Ocean', 'Light, with sea blues'],
   ['dusk', 'Dusk', 'Warm and dark'],
-  ['mint', 'Mint', 'Light and calm green'],
   ['contrast', 'High Contrast', 'Maximum contrast, easiest to read'],
 ]
 const MAX_SOURCE = 1_000_000

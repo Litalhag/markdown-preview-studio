@@ -10,13 +10,13 @@
     ['paper', 'Paper', '#ffffff', '#2457d6'],
     ['sand', 'Sand', '#f6efe0', '#a04414'],
     ['blossom', 'Blossom', '#fff8fa', '#bd2b68'],
+    ['mono', 'Mono', '#ffffff', '#1f1f1f'],
+    ['ocean', 'Ocean', '#f3f9fb', '#0a7189'],
+    ['mint', 'Mint', '#f2faf6', '#0d7055'],
     ['midnight', 'Midnight', '#0f1626', '#78b0ff'],
     ['forest', 'Forest', '#12201b', '#e6bd5c'],
     ['synth', 'Synth', '#1b1330', '#ff7ac6'],
-    ['mono', 'Mono', '#ffffff', '#1f1f1f'],
-    ['ocean', 'Ocean', '#f3f9fb', '#0a7189'],
     ['dusk', 'Dusk', '#231a20', '#ff9a5c'],
-    ['mint', 'Mint', '#f2faf6', '#0d7055'],
     ['contrast', 'High Contrast', '#000000', '#ffd400'],
   ]
   const icon = (paths) =>
