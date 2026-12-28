@@ -3,12 +3,13 @@
 import { buildContents } from './contents.js'
 import { applyChoices } from './choices.js'
 import { collectUnits } from './blocks.js'
-import { compare, match, readAfterTyping } from './diff.js'
+import { compare, match, readAfterTyping, readRun, runsOf } from './diff.js'
 import { all } from './dom.js'
 import { config, forget, load, save } from './config.js'
 import { reveal } from './folding.js'
 import { session } from './session.js'
 import { showChanges } from './topbar.js'
+import { topBar } from './ui.js'
 
 const FRESH_MS = 1500
 const RECENT_FILES = 60
@@ -87,44 +88,87 @@ function remember() {
   save('recent', recent)
 }
 
-// Neighboring new blocks are one stop for the arrows
-function changeStops() {
-  const { units, tracked } = session
-  return units
-    .filter(
-      (unit, index) => tracked?.unread[index] && !tracked.unread[index - 1],
-    )
-    .map((unit) => unit.node)
+// Neighboring new blocks are one change for the arrows: a run, as [first, last] places among the units
+const runs = () => (session.tracked ? runsOf(session.tracked.unread) : [])
+
+const runAt = (list, place) =>
+  place === null
+    ? null
+    : (list.find(([first, last]) => place >= first && place <= last) ?? null)
+
+// The change the arrows are on, and the change a block belongs to (or null)
+export const currentRun = () => runAt(runs(), session.current)
+export function runOfNode(node) {
+  const place = session.units.findIndex((unit) => unit.node === node)
+  return place < 0 ? null : runAt(runs(), place)
 }
 
-// Highlight the block the arrows are on, for as long as it is a change
+// Which change the arrows are on (1 and up, 0 when none), out of how many
+export function changePosition() {
+  const list = runs()
+  const run = runAt(list, session.current)
+  return { number: run ? list.indexOf(run) + 1 : 0, total: list.length }
+}
+
+// Highlight every block of the change the arrows are on, for as long as it is a change
 export function showCurrent() {
   const { tracked, units } = session
   if (!tracked?.unread[session.current]) session.current = null
-  const node = session.current === null ? null : units[session.current].node
+  const run = runAt(runs(), session.current)
+  if (run) session.current = run[0]
+  const nodes = new Set(
+    run ? units.slice(run[0], run[1] + 1).map((unit) => unit.node) : [],
+  )
   for (const other of all('.mdp-current'))
-    if (other !== node) other.classList.remove('mdp-current')
-  if (node && !node.classList.contains('mdp-current'))
-    node.classList.add('mdp-current')
+    if (!nodes.has(other)) other.classList.remove('mdp-current')
+  for (const node of nodes)
+    if (!node.classList.contains('mdp-current'))
+      node.classList.add('mdp-current')
 }
 
 // The arrows: step is 1 for the next change, -1 for the previous one. Wraps around
 export function goToChange(step) {
-  const { units } = session
-  const stops = changeStops()
-  const from = stops.indexOf(units[session.current]?.node)
-  const stop =
-    stops[
+  const list = runs()
+  const from = list.indexOf(runAt(list, session.current))
+  const next =
+    list[
       from < 0
         ? step > 0
           ? 0
-          : stops.length - 1
-        : (from + step + stops.length) % stops.length
+          : list.length - 1
+        : (from + step + list.length) % list.length
     ]
-  if (!stop) return
-  session.current = units.findIndex((unit) => unit.node === stop)
-  showCurrent()
-  reveal(stop, 'center')
+  if (!next) return
+  session.current = next[0]
+  showChanges()
+  reveal(session.units[next[0]].node, 'center')
+}
+
+const onScreen = (node) => {
+  const box = node.getBoundingClientRect()
+  return (
+    !node.closest('.mdp-hidden') &&
+    box.bottom >= topBar.offsetHeight &&
+    box.top < innerHeight
+  )
+}
+
+// The "Mark as read" button of a change: that change is read, and the next one becomes the current one.
+// The page only scrolls when the next change is out of sight
+export function markChangeAsRead(run) {
+  const { tracked, units } = session
+  const read = readRun(tracked, run[0], run[1])
+  session.tracked = { ...tracked, read, ...compare(read, tracked.keys) }
+  for (const { node } of units.slice(run[0], run[1] + 1))
+    node.classList.remove('mdp-new', 'mdp-fresh', 'mdp-current')
+  const next = runs().find(([first]) => first > run[1]) ?? runs()[0]
+  session.current = next ? next[0] : null
+  remember()
+  showChanges()
+  buildContents()
+  applyChoices()
+  if (next && !onScreen(units[next[0]].node))
+    reveal(units[next[0]].node, 'center')
 }
 
 export function markAsRead() {

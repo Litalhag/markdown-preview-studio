@@ -8,7 +8,7 @@
 
 ## See what changed
 
-When an agent rewrites a file, the new parts are marked in the text and in the table of contents. Jump between them, then choose **Mark as read**. Marks stay until you do, even if you close the file. What you type yourself is not marked.
+When an agent rewrites a file, the new parts are marked in the text and in the table of contents. Jump between them with the arrows (a run of neighboring changed blocks is one stop). A small **Mark as read** button sits at the end of the current change (or the one under the mouse) and marks just that change, **Mark all as read** in the top bar clears everything. Marks stay until you clear them, even if you close the file. What you type yourself is not marked.
 
 ![New paragraphs marked in a plan, with task progress](images/changes.png)
 

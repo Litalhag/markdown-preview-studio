@@ -43,6 +43,7 @@ class Preview {
     for (const [key, value] of Object.entries(storage)) this.window.localStorage.setItem(key, value);
     this.window.matchMedia = () => ({ matches: false, addEventListener() {} });
     this.window.Element.prototype.scrollIntoView = function () {};
+    this.window.Range.prototype.getClientRects = () => []; // jsdom has no layout, and no line boxes
     this.started = false;
   }
   get document() { return this.window.document; }
@@ -71,7 +72,18 @@ class Preview {
     for (let i = 0; i < store.length; i++) out[store.key(i)] = store.getItem(store.key(i));
     return out;
   }
-  markAsRead() { this.document.querySelector('.mdp-changes [data-act="read"]').click(); }
+  markAsRead() { this.document.querySelector('.mdp-changes [data-act="read-all"]').click(); }
+  // The arrows, and the "Mark as read" button that sits on a change
+  step(direction) { this.document.querySelector(`.mdp-top [data-step="${direction}"]`).click(); }
+  get pill() { return this.document.querySelector('.mdp-change-pill'); }
+  markChangeAsRead() { this.pill.querySelector('button').click(); }
+  // The mouse moves over the changed block with this text, or away from every change
+  hover(text) {
+    const node = [...this.document.querySelectorAll('.mdp-new')].find((block) => block.textContent.includes(text));
+    node.dispatchEvent(new this.window.MouseEvent('mouseover', { bubbles: true }));
+  }
+  unhover() { this.document.body.dispatchEvent(new this.window.MouseEvent('mouseover', { bubbles: true })); }
+  get current() { return [...this.document.querySelectorAll('.mdp-current')].map((node) => node.textContent.replace(/\s+/g, ' ').trim()); }
   // Close the file and open it again: only localStorage survives
   reopen() { return new Preview(this.storage, this.id); }
   // How many times the page changes by itself in the next while (a refresh loop would never stop)

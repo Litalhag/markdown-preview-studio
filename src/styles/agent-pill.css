@@ -33,3 +33,27 @@
 .mdp-pill button.mdp-copied {
   color: var(--accent);
 }
+
+/* The "Mark as read" button on a change: the same pill, smaller, so it fits in the space between two blocks */
+.mdp-change-pill {
+  z-index: 15; /* under the top bar */
+  padding: 2px;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #0003;
+  direction: ltr;
+}
+.mdp-change-pill button {
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mdp-change-pill svg {
+  width: 14px;
+  height: 14px;
+}
+/* A very narrow preview: the check mark alone, the text is in the tooltip */
+@media (max-width: 160px) {
+  .mdp-pill-text {
+    display: none;
+  }
+}

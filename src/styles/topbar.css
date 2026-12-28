@@ -70,7 +70,7 @@
   border-radius: 50%;
   background: var(--accent);
 }
-.mdp-changes [data-act='read'] {
+.mdp-changes [data-act='read-all'] {
   margin-left: 8px;
   padding-inline: 8px;
 }
@@ -81,7 +81,7 @@
 [data-mdp-side='right'] :is(.mdp-top, .mdp-changes, .mdp-status) {
   flex-direction: row-reverse;
 }
-[data-mdp-side='right'] .mdp-changes [data-act='read'] {
+[data-mdp-side='right'] .mdp-changes [data-act='read-all'] {
   margin-left: 0;
   margin-right: 8px;
 }
@@ -89,20 +89,20 @@
   margin-left: 0;
   margin-right: auto;
 }
-/* As the bar gets narrower: first "Mark as read" becomes the icon, then the counts become numbers */
-@container (max-width: 370px) {
+/* As the bar gets narrower: first "Mark all as read" becomes the icon, then the counts become numbers */
+@container (max-width: 470px) {
   .mdp-read-text {
     display: none;
   }
-  .mdp-changes [data-act='read'] {
+  .mdp-changes [data-act='read-all'] {
     padding-inline: 6px;
   }
 }
-@container (max-width: 480px) {
+@container (max-width: 580px) {
   .mdp-both .mdp-read-text {
     display: none;
   }
-  .mdp-both [data-act='read'] {
+  .mdp-both [data-act='read-all'] {
     padding-inline: 6px;
   }
 }
@@ -139,7 +139,7 @@
     gap: 0;
   }
   .mdp-top button,
-  .mdp-top .mdp-changes [data-act='read'] {
+  .mdp-top .mdp-changes [data-act='read-all'] {
     margin: 0;
     padding: 4px;
   }
@@ -158,14 +158,14 @@
 /* A label with both counts is longer, so its gaps shrink sooner */
 @container (max-width: 270px) {
   .mdp-top .mdp-both button,
-  .mdp-top .mdp-both [data-act='read'] {
+  .mdp-top .mdp-both [data-act='read-all'] {
     padding-inline: 4px;
     margin: 0;
   }
 }
 @container (max-width: 225px) {
   .mdp-top .mdp-both button,
-  .mdp-top .mdp-both [data-act='read'] {
+  .mdp-top .mdp-both [data-act='read-all'] {
     padding-inline: 1px;
   }
 }
@@ -175,7 +175,7 @@
     gap: 2px;
   }
   .mdp-top button,
-  .mdp-top .mdp-changes [data-act='read'] {
+  .mdp-top .mdp-changes [data-act='read-all'] {
     padding-inline: 1px;
   }
 }

@@ -119,3 +119,58 @@ test('hash: same text, same number; different text, different number', async () 
   assert.notStrictEqual(hash('hello'), hash('hellp'))
   assert.strictEqual(hash(''), 5381)
 })
+
+test('runsOf: neighboring unread blocks are one run', async () => {
+  const { runsOf } = await load()
+  assert.deepStrictEqual(runsOf([0, 1, 1, 0, 1, 0, 0, 1, 1, 1]), [
+    [1, 2],
+    [4, 4],
+    [7, 9],
+  ])
+  assert.deepStrictEqual(runsOf([0, 0]), [])
+})
+
+test('readRun: reads one run, the other runs stay unread', async () => {
+  const { compare, readRun, runsOf } = await load()
+  const read = [1, 2, 3, 4]
+  const keys = [1, 9, 8, 2, 3, 7, 4]
+  const tracked = { keys, read, ...compare(read, keys) }
+  assert.deepStrictEqual(runsOf(tracked.unread), [
+    [1, 2],
+    [5, 5],
+  ])
+  const after = readRun(tracked, 1, 2)
+  assert.deepStrictEqual(compare(after, keys).unread, [0, 0, 0, 0, 0, 1, 0])
+  assert.deepStrictEqual(after, [1, 9, 8, 2, 3, 4])
+})
+
+test('readRun: a read block the agent removed stays removed', async () => {
+  const { compare, readRun } = await load()
+  const read = [1, 2, 3]
+  const keys = [1, 3, 9]
+  const tracked = { keys, read, ...compare(read, keys) }
+  assert.strictEqual(tracked.removed, 1)
+  const result = compare(readRun(tracked, 2, 2), keys)
+  assert.strictEqual(result.removed, 1)
+  assert.deepStrictEqual(result.unread, [0, 0, 0])
+})
+
+test('readRun: a block that replaced a read one takes it along, so nothing becomes removed', async () => {
+  const { compare, readRun } = await load()
+  const read = [1, 2, 3]
+  const keys = [1, 9, 3]
+  const tracked = { keys, read, ...compare(read, keys) }
+  assert.strictEqual(tracked.removed, 0)
+  const after = readRun(tracked, 1, 1)
+  assert.deepStrictEqual(after, [1, 9, 3])
+  assert.strictEqual(compare(after, keys).removed, 0)
+})
+
+test('readRun: identical blocks, only the unread copy is read', async () => {
+  const { compare, readRun } = await load()
+  const read = [5, 6]
+  const keys = [5, 6, 5]
+  const tracked = { keys, read, ...compare(read, keys) }
+  const after = readRun(tracked, 2, 2)
+  assert.deepStrictEqual(compare(after, keys).unread, [0, 0, 0])
+})

@@ -67,8 +67,9 @@ export function compare(read, keys) {
 }
 
 // A read block that is gone was rewritten, not removed, when a new block took its place: one with the same unchanged
-// block before it, or after it. Each new block stands in for one gone block only
-function countRemoved(length, used, partner) {
+// block before it, or after it. Each new block stands in for one gone block only.
+// Returns the gone blocks nobody took over, and for each new block the gone block (place in `read`) it replaced
+export function rewrites(length, used, partner) {
   // Places in `read` of the nearest unchanged blocks around `at`. -1 is the start, `length` is the end
   const around = (at, size, placeOf) =>
     [-1, 1].map((step) => {
@@ -79,20 +80,73 @@ function countRemoved(length, used, partner) {
   const gone = []
   for (let i = 0; i < length; i++)
     if (!used.has(i))
-      gone.push(around(i, length, (j) => (used.has(j) ? j : -1)))
+      gone.push({
+        place: i,
+        around: around(i, length, (j) => (used.has(j) ? j : -1)),
+      })
   let added = []
   partner.forEach((place, i) => {
-    if (place < 0) added.push(around(i, partner.length, (j) => partner[j]))
+    if (place < 0)
+      added.push({
+        index: i,
+        around: around(i, partner.length, (j) => partner[j]),
+      })
   })
+  const taken = new Map() // place in the new document -> place in `read` it replaced
   for (const side of [0, 1]) {
     // the same block before, then the same block after
     added = added.filter((block) => {
-      const at = gone.findIndex((old) => old[side] === block[side])
-      if (at >= 0) gone.splice(at, 1)
+      const at = gone.findIndex(
+        (old) => old.around[side] === block.around[side],
+      )
+      if (at >= 0) taken.set(block.index, gone.splice(at, 1)[0].place)
       return at < 0
     })
   }
-  return gone.length
+  return { gone: gone.map((old) => old.place), taken }
+}
+
+const countRemoved = (length, used, partner) =>
+  rewrites(length, used, partner).gone.length
+
+// The runs of neighboring unread blocks, as [first, last] places. A run is one change for the arrows
+export function runsOf(unread) {
+  const runs = []
+  unread.forEach((on, index) => {
+    if (!on) return
+    if (unread[index - 1]) runs.at(-1)[1] = index
+    else runs.push([index, index])
+  })
+  return runs
+}
+
+// The `read` list after marking the blocks from `first` to `last` as read, and nothing else.
+// Blocks the agent removed keep their place. A gone block that one of these blocks replaced goes away with it,
+// or it would start to count as removed
+export function readRun(tracked, first, last) {
+  const { keys, read, unread, partner } = tracked
+  const used = new Set(tracked.used)
+  const { taken } = rewrites(read.length, used, partner)
+  const replaced = new Set()
+  for (let i = first; i <= last; i++)
+    if (taken.has(i)) replaced.add(taken.get(i))
+  const nowAt = new Map() // place in `read` -> place in the document
+  partner.forEach((place, index) => {
+    if (place >= 0) nowAt.set(place, index)
+  })
+  const removedAfter = new Map() // place in the document -> removed blocks that follow it
+  let anchor = -1
+  read.forEach((key, place) => {
+    if (used.has(place)) anchor = nowAt.get(place) ?? anchor
+    else if (!replaced.has(place))
+      removedAfter.set(anchor, [...(removedAfter.get(anchor) ?? []), key])
+  })
+  const result = [...(removedAfter.get(-1) ?? [])]
+  keys.forEach((key, index) => {
+    if (!unread[index] || (index >= first && index <= last)) result.push(key)
+    result.push(...(removedAfter.get(index) ?? []))
+  })
+  return result
 }
 
 // I typed this change: what I wrote counts as read, what the agent wrote earlier stays unread.

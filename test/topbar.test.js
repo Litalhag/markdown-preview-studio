@@ -25,9 +25,12 @@ test('changed and removed together, with the full text for tooltip and screen re
   const status = p.document.querySelector('.mdp-status');
   assert.strictEqual(status.getAttribute('aria-label'), '1 new or changed, 2 removed');
   assert.strictEqual(status.title, '1 new or changed, 2 removed');
-  const read = p.document.querySelector('.mdp-top [data-act="read"]');
-  assert.strictEqual(read.title, 'Mark as read');
-  assert.strictEqual(read.getAttribute('aria-label'), 'Mark as read');
+  const read = p.document.querySelector('.mdp-top [data-act="read-all"]');
+  assert.strictEqual(read.title, 'Mark all as read');
+  assert.strictEqual(read.getAttribute('aria-label'), 'Mark all as read');
+  const button = p.pill.querySelector('button');
+  assert.strictEqual(button.title, 'Mark this change as read');
+  assert.strictEqual(button.getAttribute('aria-label'), 'Mark this change as read');
 });
 
 test('a Hebrew document swaps the sides, with or without headings', async () => {
@@ -62,7 +65,7 @@ test('the arrows highlight one change at a time, through live updates, until it 
   await p.show(doc('Zero', 'A new', 'B', 'C new', 'D', 'E'));
   assert.deepStrictEqual(current(), []);
   press(1);
-  assert.strictEqual(current().length, 1);
+  assert.deepStrictEqual(current(), ['Zero', 'A new'], 'neighboring changes are one stop, highlighted together');
   p.markAsRead();
   assert.deepStrictEqual(current(), []);
 });

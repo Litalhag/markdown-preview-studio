@@ -14,6 +14,7 @@ import { HEADINGS, all, textOf } from './dom.js'
 import { applyFolds } from './folding.js'
 import { session } from './session.js'
 import { decorateTasks } from './tasks.js'
+import { watchChangePill } from './change-pill.js'
 import { watchTopBar } from './topbar.js'
 import { ui } from './ui.js'
 
@@ -47,6 +48,7 @@ const isOurs = (target) =>
 watchInlineCode()
 watchTopBar()
 watchSelection()
+watchChangePill()
 watchContents()
 refresh()
 addEventListener('scroll', onScroll, { passive: true })
