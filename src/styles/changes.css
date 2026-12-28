@@ -1,0 +1,71 @@
+/* ---------- Changes since you last read the file ---------- */
+.mdp-new {
+  --tint: color-mix(in srgb, var(--accent) 11%, var(--bg));
+  background-color: var(--tint) !important;
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    -8px 0 var(--accent);
+}
+/* Loose text inside raw HTML is marked on a span: let each line of it carry the mark */
+.mdp-loose.mdp-new {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.mdp-new:dir(rtl) {
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    8px 0 var(--accent);
+}
+pre.mdp-new,
+pre.mdp-new:dir(rtl) {
+  background-color: var(--code-bg) !important;
+  box-shadow: -3px 0 var(--accent);
+}
+tr.mdp-new,
+tr.mdp-new:dir(rtl) {
+  box-shadow: none;
+}
+tr.mdp-new > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+tr.mdp-new:dir(rtl) > :first-child {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+/* The change the arrows are on: marked like the others, in var(--current). 11% sets how strong the background is */
+.mdp-new.mdp-current {
+  --tint: color-mix(in srgb, var(--current) 30%, var(--bg));
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    -8px 0 var(--current);
+}
+.mdp-new.mdp-current:dir(rtl) {
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    8px 0 var(--current);
+}
+pre.mdp-new.mdp-current,
+pre.mdp-new.mdp-current:dir(rtl) {
+  box-shadow: -3px 0 var(--current);
+}
+tr.mdp-new.mdp-current,
+tr.mdp-new.mdp-current:dir(rtl) {
+  box-shadow: none;
+}
+tr.mdp-new.mdp-current > :first-child {
+  box-shadow: inset 3px 0 0 var(--current);
+}
+tr.mdp-new.mdp-current:dir(rtl) > :first-child {
+  box-shadow: inset -3px 0 0 var(--current);
+}
+.mdp-fresh {
+  animation: mdp-fresh 1.4s ease-out;
+}
+@keyframes mdp-fresh {
+  from {
+    background-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+}

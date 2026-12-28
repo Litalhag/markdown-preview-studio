@@ -1,0 +1,246 @@
+/* ---------- Top bar: changes on the side where reading starts, buttons on the other ---------- */
+#mdp-ui {
+  font: 13px/1.4 var(--vscode-font-family, system-ui, sans-serif);
+  color: var(--text);
+}
+#mdp-ui button {
+  font: inherit;
+  cursor: pointer;
+}
+#mdp-ui button:focus-visible,
+.mdp-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.mdp-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--mdp-top);
+  box-sizing: border-box;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  white-space: nowrap;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  container-type: inline-size;
+}
+.mdp-top button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+}
+.mdp-top button:hover {
+  background: var(--code-bg);
+  color: var(--accent);
+}
+.mdp-changes,
+.mdp-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.mdp-changes[hidden] {
+  display: none;
+}
+.mdp-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline: 4px 8px;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mdp-change-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.mdp-changes [data-act='read'] {
+  margin-left: 8px;
+  padding-inline: 8px;
+}
+.mdp-tools {
+  margin-left: auto;
+}
+/* Right-to-left: the sides swap */
+[data-mdp-side='right'] :is(.mdp-top, .mdp-changes, .mdp-status) {
+  flex-direction: row-reverse;
+}
+[data-mdp-side='right'] .mdp-changes [data-act='read'] {
+  margin-left: 0;
+  margin-right: 8px;
+}
+[data-mdp-side='right'] .mdp-tools {
+  margin-left: 0;
+  margin-right: auto;
+}
+/* As the bar gets narrower: first "Mark as read" becomes the icon, then the counts become numbers */
+@container (max-width: 370px) {
+  .mdp-read-text {
+    display: none;
+  }
+  .mdp-changes [data-act='read'] {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 480px) {
+  .mdp-both .mdp-read-text {
+    display: none;
+  }
+  .mdp-both [data-act='read'] {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 270px) {
+  .mdp-changes:not(.mdp-both) .mdp-word {
+    display: none;
+  }
+}
+@container (max-width: 370px) {
+  .mdp-both :is(.mdp-word, .mdp-sep) {
+    display: none;
+  }
+  .mdp-both .mdp-removed {
+    margin-left: 5px;
+  }
+}
+/* A number alone must still say what it is: removed blocks get a minus sign */
+@container (max-width: 270px) {
+  .mdp-removed .mdp-word {
+    display: none;
+  }
+  .mdp-removed::before {
+    content: '−';
+  }
+}
+@container (max-width: 370px) {
+  .mdp-both .mdp-removed::before {
+    content: '−';
+  }
+}
+/* Narrowest: tighten everything, so even three-digit counts fit a 220px preview */
+@container (max-width: 240px) {
+  .mdp-top :is(.mdp-changes, .mdp-tools) {
+    gap: 0;
+  }
+  .mdp-top button,
+  .mdp-top .mdp-changes [data-act='read'] {
+    margin: 0;
+    padding: 4px;
+  }
+  .mdp-top .mdp-tools {
+    margin-left: auto;
+  }
+  [data-mdp-side='right'] .mdp-top .mdp-tools {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  .mdp-top .mdp-status {
+    gap: 4px;
+    margin-inline: 0 2px;
+  }
+}
+/* A label with both counts is longer, so its gaps shrink sooner */
+@container (max-width: 270px) {
+  .mdp-top .mdp-both button,
+  .mdp-top .mdp-both [data-act='read'] {
+    padding-inline: 4px;
+    margin: 0;
+  }
+}
+@container (max-width: 225px) {
+  .mdp-top .mdp-both button,
+  .mdp-top .mdp-both [data-act='read'] {
+    padding-inline: 1px;
+  }
+}
+/* The buttons stay 10px from both edges: when room runs out, only the gaps between them shrink */
+@container (max-width: 200px) {
+  .mdp-top {
+    gap: 2px;
+  }
+  .mdp-top button,
+  .mdp-top .mdp-changes [data-act='read'] {
+    padding-inline: 1px;
+  }
+}
+.mdp-top .mdp-tools > button {
+  color: var(--muted);
+}
+.mdp-top .mdp-tools > button:hover {
+  color: var(--heading);
+}
+.mdp-top .mdp-tools > button[aria-pressed='true'],
+.mdp-top .mdp-tools > button[aria-expanded='true'] {
+  color: var(--accent);
+}
+
+.mdp-menu {
+  position: fixed;
+  top: calc(var(--mdp-top) + 6px);
+  right: 10px;
+  z-index: 21;
+  width: 190px;
+  padding: 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #0003;
+}
+[data-mdp-side='right'] .mdp-menu {
+  right: auto;
+  left: 10px;
+}
+.mdp-menu[hidden],
+.mdp-toc[hidden] {
+  display: none;
+}
+.mdp-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.mdp-menu button:hover {
+  background: var(--code-bg);
+}
+.mdp-menu button[aria-checked='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.mdp-swatch {
+  width: 26px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid #8886;
+  display: grid;
+  place-items: center;
+}
+.mdp-swatch::after {
+  content: '';
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--dot);
+}

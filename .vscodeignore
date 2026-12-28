@@ -4,3 +4,8 @@ test/**
 package-lock.json
 node_modules/**
 .private/**
+src/**
+scripts/**
+CLAUDE.md
+.prettierrc.json
+.prettierignore

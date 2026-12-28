@@ -1,0 +1,45 @@
+/* ---------- Section tools, next to each heading ---------- */
+.mdp-section {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.12s;
+  user-select: none;
+}
+:is(h1, h2, h3, h4, h5, h6):is(:hover, :focus-within, .mdp-folded)
+  > .mdp-section {
+  opacity: 1;
+}
+.mdp-section button {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.mdp-section button:hover {
+  color: var(--accent);
+  background: var(--code-bg);
+}
+.mdp-section button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.mdp-section button.mdp-copied {
+  color: var(--accent);
+}
+.mdp-section [data-act='fold'] svg {
+  transition: transform 0.15s;
+}
+.mdp-folded > .mdp-section [data-act='fold'] svg {
+  transform: rotate(-90deg);
+}
+.mdp-folded:dir(rtl) > .mdp-section [data-act='fold'] svg {
+  transform: rotate(90deg);
+}
+.mdp-hidden {
+  display: none !important;
+}

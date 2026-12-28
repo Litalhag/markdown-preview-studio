@@ -2,3 +2,5 @@
 node_modules
 .DS_Store
 .private/
+media/preview.js
+media/preview.css

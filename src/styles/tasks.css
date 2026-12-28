@@ -1,0 +1,29 @@
+/* ---------- Tasks ---------- */
+.markdown-body li.mdp-task {
+  list-style: none;
+}
+.mdp-check {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  box-sizing: border-box;
+  margin-inline: -24px 9px;
+  vertical-align: -2px;
+  border: 1.5px solid var(--muted);
+  border-radius: 4px;
+  color: var(--bg);
+}
+.mdp-check svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3.5;
+  display: none;
+}
+.mdp-check[data-done] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.mdp-check[data-done] svg {
+  display: block;
+}

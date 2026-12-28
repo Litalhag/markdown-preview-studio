@@ -1,0 +1,35 @@
+/* ---------- The "Copy for agent" pill ---------- */
+.mdp-pill {
+  position: fixed;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  white-space: nowrap;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 6px 20px #0003;
+}
+.mdp-pill[hidden] {
+  display: none;
+}
+.mdp-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+}
+.mdp-pill button:hover {
+  background: var(--code-bg);
+  color: var(--accent);
+}
+.mdp-pill button.mdp-copied {
+  color: var(--accent);
+}

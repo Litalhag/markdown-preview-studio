@@ -1,0 +1,86 @@
+[
+  {
+    "id": "auto",
+    "name": "Auto",
+    "detail": "Follows your VS Code theme",
+    "page": "var(--vscode-editor-background)",
+    "accent": "var(--vscode-editor-foreground)"
+  },
+  {
+    "id": "paper",
+    "name": "Paper",
+    "detail": "Clean white",
+    "page": "#ffffff",
+    "accent": "#2457d6"
+  },
+  {
+    "id": "sand",
+    "name": "Sand",
+    "detail": "Warm and easy on the eyes",
+    "page": "#f6efe0",
+    "accent": "#a04414"
+  },
+  {
+    "id": "blossom",
+    "name": "Blossom",
+    "detail": "Light, with berry accents",
+    "page": "#fff8fa",
+    "accent": "#bd2b68"
+  },
+  {
+    "id": "mono",
+    "name": "Mono",
+    "detail": "Black and white",
+    "page": "#ffffff",
+    "accent": "#1f1f1f"
+  },
+  {
+    "id": "ocean",
+    "name": "Ocean",
+    "detail": "Light, with sea blues",
+    "page": "#f3f9fb",
+    "accent": "#0a7189"
+  },
+  {
+    "id": "mint",
+    "name": "Mint",
+    "detail": "Light and calm green",
+    "page": "#f2faf6",
+    "accent": "#0d7055"
+  },
+  {
+    "id": "midnight",
+    "name": "Midnight",
+    "detail": "Deep blue",
+    "page": "#0f1626",
+    "accent": "#78b0ff"
+  },
+  {
+    "id": "forest",
+    "name": "Forest",
+    "detail": "Dark green",
+    "page": "#12201b",
+    "accent": "#e6bd5c"
+  },
+  {
+    "id": "synth",
+    "name": "Synth",
+    "detail": "Purple studio lights",
+    "page": "#1b1330",
+    "accent": "#ff7ac6"
+  },
+  {
+    "id": "dusk",
+    "name": "Dusk",
+    "detail": "Warm and dark",
+    "page": "#231a20",
+    "accent": "#ff9a5c"
+  },
+  {
+    "id": "contrast",
+    "name": "High Contrast",
+    "detail": "Maximum contrast, easiest to read",
+    "page": "#000000",
+    "accent": "#ffd400"
+  }
+]

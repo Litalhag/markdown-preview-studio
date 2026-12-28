@@ -1,0 +1,133 @@
+/* ---------- Inline code: click to copy ---------- */
+body[data-mdp-theme] :not(pre) > code {
+  background: var(--code-bg);
+  color: var(--heading);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 6px;
+  cursor: copy;
+  transition: border-color 0.15s;
+}
+body[data-mdp-theme] :not(pre) > code:hover {
+  border-color: var(--accent);
+}
+body[data-mdp-theme] :not(pre) > code.mdp-copied {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Code blocks ---------- */
+body[data-mdp-theme] pre.mdp-block {
+  position: relative;
+  direction: ltr;
+  text-align: left;
+  padding: 0;
+  overflow: hidden;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+body[data-mdp-theme] pre.mdp-block > code {
+  display: block;
+  overflow-x: auto;
+  padding: 50px 18px 16px;
+  background: none;
+  color: var(--text);
+  border-radius: 0;
+  line-height: 1.6;
+}
+.mdp-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0 6px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: var(--code-bg);
+  font: 12px/1 var(--vscode-font-family, system-ui, sans-serif);
+  color: var(--muted);
+  user-select: none;
+}
+.mdp-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.mdp-copy:hover {
+  color: var(--bg);
+  background: var(--accent);
+}
+.mdp-copy.mdp-copied {
+  color: var(--accent);
+  background: none;
+}
+.mdp-copy.mdp-copied svg path {
+  stroke-dasharray: 24;
+  animation: mdp-draw 0.3s ease-out;
+}
+@keyframes mdp-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* VS Code 1.132+ has its own copy button: hide it so there are never two */
+.code-block-copy-button {
+  display: none !important;
+}
+
+body[data-mdp-theme]:not([data-mdp-theme='auto']) .hljs {
+  color: var(--text);
+}
+body[data-mdp-theme]:not([data-mdp-theme='auto'])
+  :is(.hljs-comment, .hljs-quote) {
+  color: var(--c-com);
+}
+body[data-mdp-theme]:not([data-mdp-theme='auto'])
+  :is(
+    .hljs-keyword,
+    .hljs-selector-tag,
+    .hljs-meta,
+    .hljs-type,
+    .hljs-tag,
+    .hljs-deletion
+  ) {
+  color: var(--c-key);
+}
+body[data-mdp-theme]:not([data-mdp-theme='auto'])
+  :is(.hljs-string, .hljs-regexp, .hljs-addition) {
+  color: var(--c-str);
+}
+body[data-mdp-theme]:not([data-mdp-theme='auto'])
+  :is(
+    .hljs-number,
+    .hljs-literal,
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-variable,
+    .hljs-symbol,
+    .hljs-property,
+    .hljs-params
+  ) {
+  color: var(--c-num);
+}
+body[data-mdp-theme]:not([data-mdp-theme='auto'])
+  :is(.hljs-title, .hljs-built_in, .hljs-name, .hljs-section, .hljs-function) {
+  color: var(--c-fn);
+}

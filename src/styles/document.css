@@ -1,0 +1,54 @@
+/* ---------- Document ---------- */
+body.vscode-body[data-mdp-theme] {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  line-height: 1.7;
+  --mdp-top: 46px; /* height of the top bar */
+  padding-top: calc(var(--mdp-top) + 28px);
+}
+body[data-mdp-theme] .markdown-body {
+  max-width: 860px;
+  margin-inline: auto;
+}
+body[data-mdp-theme] :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--heading);
+  line-height: 1.3;
+}
+/* Jumping to a heading or a change stops below the top bar */
+body[data-mdp-theme]
+  .markdown-body
+  :is(h1, h2, h3, h4, h5, h6, p, li, pre, tr, .mdp-loose) {
+  scroll-margin-top: calc(var(--mdp-top) + 16px);
+}
+body[data-mdp-theme] :is(h1, h2) {
+  border-color: var(--line);
+  padding-bottom: 0.35em;
+}
+body[data-mdp-theme] .markdown-body a {
+  color: var(--accent);
+}
+body[data-mdp-theme] hr {
+  border-color: var(--line);
+}
+body[data-mdp-theme] blockquote {
+  margin-inline: 0;
+  padding: 4px 16px;
+  border: 0;
+  border-inline-start: 3px solid var(--accent);
+  background: none;
+  color: var(--muted);
+}
+body[data-mdp-theme] table {
+  border-collapse: collapse;
+}
+body[data-mdp-theme] .markdown-body :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+}
+body[data-mdp-theme] .markdown-body :is(th, td):not([style*='text-align']) {
+  text-align: start;
+}
+body[data-mdp-theme] .markdown-body th {
+  background: var(--code-bg);
+  color: var(--heading);
+}

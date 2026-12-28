@@ -36,13 +36,20 @@
   "main": "./extension.js",
   "activationEvents": [],
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test \"test/**/*.test.js\"",
+    "pretest": "npm run build",
+    "format": "prettier --write",
+    "vscode:prepublish": "npm run build",
     "package": "npx @vscode/vsce package"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
     "markdown-it": "^15.1.0",
-    "morphdom": "^2.7.8"
+    "morphdom": "^2.7.8",
+    "prettier": "^3.10.3"
   },
   "contributes": {
     "markdown.markdownItPlugins": true,

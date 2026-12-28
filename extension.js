@@ -1,20 +1,8 @@
 const vscode = require('vscode')
 
 const SECTION = 'markdownPreviewStudio'
-const THEMES = [
-  ['auto', 'Auto', 'Follows your VS Code theme'],
-  ['paper', 'Paper', 'Clean white'],
-  ['sand', 'Sand', 'Warm and easy on the eyes'],
-  ['blossom', 'Blossom', 'Light, with berry accents'],
-  ['mono', 'Mono', 'Black and white'],
-  ['ocean', 'Ocean', 'Light, with sea blues'],
-  ['mint', 'Mint', 'Light and calm green'],
-  ['midnight', 'Midnight', 'Deep blue'],
-  ['forest', 'Forest', 'Dark green'],
-  ['synth', 'Synth', 'Purple studio lights'],
-  ['dusk', 'Dusk', 'Warm and dark'],
-  ['contrast', 'High Contrast', 'Maximum contrast, easiest to read'],
-]
+// The theme list is shared with the preview script, which gets it bundled in (see themes.js there)
+const THEMES = require('./themes.json')
 const MAX_SOURCE = 1_000_000
 
 const settings = () => vscode.workspace.getConfiguration(SECTION)
@@ -27,9 +15,9 @@ function activate(context) {
     vscode.commands.registerCommand(`${SECTION}.chooseTheme`, async () => {
       const current = settings().get('theme')
       const pick = await vscode.window.showQuickPick(
-        THEMES.map(([id, label, detail]) => ({
+        THEMES.map(({ id, name, detail }) => ({
           id,
-          label,
+          label: name,
           detail,
           description: id === current ? 'current' : '',
         })),
@@ -114,4 +102,4 @@ function configTag(md, uri) {
   return `<span id="mdp-config" ${attributes.join(' ')} hidden></span>`
 }
 
-module.exports = { activate, deactivate() {} }
+module.exports = { activate }

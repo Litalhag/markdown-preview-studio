@@ -1,5 +1,5 @@
 /* Every theme is just this list of colors. To add one: copy a block, rename it,
-   then add its id to THEMES in preview.js and extension.js, and to package.json. */
+   then add it to themes.json and its id to package.json. */
 
 body.vscode-body[data-mdp-theme='auto'] {
   --bg: var(--vscode-editor-background);
