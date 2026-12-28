@@ -37,7 +37,7 @@
   "activationEvents": [],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "package": "npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links"
+    "package": "npx @vscode/vsce package"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",
@@ -104,5 +104,13 @@
         }
       }
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Litalhag/markdown-preview-studio.git"
+  },
+  "homepage": "https://github.com/Litalhag/markdown-preview-studio#readme",
+  "bugs": {
+    "url": "https://github.com/Litalhag/markdown-preview-studio/issues"
   }
 }

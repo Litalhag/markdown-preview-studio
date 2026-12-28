@@ -1,5 +1,7 @@
 # Markdown Preview Studio
 
+![Markdown Preview Studio demo](images/demo.gif)
+
 **Read what your coding agent wrote, faster.** Plans, specs, `AGENTS.md` and READMEs get a preview that shows what changed, tracks tasks and is pleasant to read. It works inside VS Code's built-in Markdown preview, so there is no new editor to learn.
 
 ![The same document in the Paper and Synth themes](images/hero.png)
