@@ -6,6 +6,7 @@ import { all, element, lineOf } from './dom.js'
 import { fold, isFolded } from './folding.js'
 import { agentMessage } from './lines.js'
 import { session } from './session.js'
+import { shellCommands } from './shell.js'
 import { sectionEnd } from './source.js'
 
 // The commands of a shell block, or the whole text of any other block
@@ -15,11 +16,9 @@ function blockText(code) {
   const shell = /language-(bash|sh|shell|zsh|console|shellsession)\b/.test(
     code.className,
   )
-  const commands = text.split('\n').filter((line) => /^\s*\$ /.test(line))
+  const commands = shellCommands(text)
   // "$ npm install" → "npm install", leaving out any printed output
-  return shell && commands.length
-    ? commands.map((line) => line.replace(/^\s*\$ /, '')).join('\n')
-    : text
+  return shell && commands.length ? commands.join('\n') : text
 }
 
 export function decorateBlocks() {
