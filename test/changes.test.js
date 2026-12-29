@@ -443,8 +443,8 @@ test('the button of the current change is marked, the others are not', async () 
 
 test('the button is in the page coordinates: it moves with the text, not with the window', async () => {
   const p = await threeChanges();
-  assert.notStrictEqual(p.pills[0].dataset.where, 'stuck');
-  assert.strictEqual(p.pills[0].style.position, '', 'only "stuck" is fixed, and that is a style rule on data-where');
+  assert.ok(['line', 'under', 'over'].includes(p.pills[0].dataset.where));
+  assert.strictEqual(p.pills[0].style.position, '', 'never fixed to the window');
 });
 
 test('a changed table row: the button is placed for a table, and reading it works', async () => {

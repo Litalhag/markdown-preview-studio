@@ -12,7 +12,6 @@
 //   'line'    at the end of the last line, inside the highlight, flush with its inline end
 //   'under'   right under the change, touching it, like a tab that hangs from it
 //   'over'    the same place, when there is no space for it: it covers the first line of the next block
-//   'stuck'   when a long change starts in the window and ends below it: at the bottom of the window, over its text
 // Every change gets a spot, also one that is off screen: the button is in page coordinates and scrolls with the text.
 export function placeMarkButton({
   run,
@@ -48,11 +47,6 @@ export function placeMarkButton({
       where = space >= pill.height ? 'under' : 'over'
       top = run.bottom
     }
-  }
-  const lowest = view.height - pill.height - gap
-  if (top > lowest && run.top < lowest) {
-    where = 'stuck'
-    top = lowest
   }
   return { top, left, where }
 }

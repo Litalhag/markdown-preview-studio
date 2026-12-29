@@ -112,7 +112,7 @@ test('placeMarkButton: it stays inside the window, also in a narrow one', async 
   assert.ok(rtl.left >= 8)
 })
 
-test('placeMarkButton: a change that goes below the window keeps the button at the bottom of it', async () => {
+test('placeMarkButton: a change that goes below the window keeps the button at its end, off screen', async () => {
   const { placeMarkButton } = await load()
   const spot = placeMarkButton({
     ...base,
@@ -120,8 +120,26 @@ test('placeMarkButton: a change that goes below the window keeps the button at t
     lastLine: box(1970, 2000, 40, 300),
     nextTop: 2030,
   })
-  assert.strictEqual(spot.where, 'stuck')
-  assert.strictEqual(spot.top, 800 - pill.height - 8)
+  assert.strictEqual(
+    spot.where,
+    'line',
+    'on the last line of the change, not stuck to the window',
+  )
+  assert.ok(
+    spot.top >= 1970 && spot.top + pill.height <= 2000,
+    'at the end of the change',
+  )
+  assert.ok(
+    spot.top > view.height,
+    'below the window: it comes into view when the page scrolls',
+  )
+  const under = placeMarkButton({
+    ...base,
+    run: box(500, 2000),
+    lastLine: null,
+    nextTop: 2030,
+  })
+  assert.strictEqual(under.top, 2000, 'also when it hangs under the change')
 })
 
 test('placeMarkButton: a change that is off screen still gets its place, in page coordinates', async () => {
@@ -146,7 +164,7 @@ test('placeMarkButton: a change that is off screen still gets its place, in page
   assert.strictEqual(
     below.where,
     'line',
-    'a change that starts below the window is not stuck to it',
+    'a change that starts below the window gets its place at its end',
   )
 })
 

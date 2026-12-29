@@ -146,9 +146,7 @@ export function placeChangePill() {
       spot = spots[index]
     pill.hidden = !spot
     if (!spot) return
-    // In the page's own coordinates, so it moves with the text when scrolling, not a frame behind it.
-    // Only 'stuck' is fixed to the window, and it stays at the same place there
-    const fixed = spot.where === 'stuck'
+    // In the page's own coordinates, so it moves with the text when scrolling, not a frame behind it
     setAttribute(pill, 'data-first', String(run[0]))
     setAttribute(pill, 'data-where', spot.where)
     setAttribute(
@@ -161,8 +159,8 @@ export function placeChangePill() {
       'data-current',
       String(!!now && now[0] === run[0] && now[1] === run[1]),
     )
-    setStyle(pill, 'top', `${spot.top + (fixed ? 0 : scrollY)}px`)
-    setStyle(pill, 'left', `${spot.left + (fixed ? 0 : scrollX)}px`)
+    setStyle(pill, 'top', `${spot.top + scrollY}px`)
+    setStyle(pill, 'left', `${spot.left + scrollX}px`)
   })
   for (const { node } of units) {
     const gap = gaps.get(node) ?? ''

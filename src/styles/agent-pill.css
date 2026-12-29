@@ -36,7 +36,7 @@
 
 /* The "Mark as read" button on a change: no panel of its own. It is painted with the tint of the change it belongs to,
    so it reads as the end of the highlight, or a tab that hangs from it. It sits in the page's own coordinates, so it
-   scrolls with the text. Only when the end of a long change is below the window does it stay at the bottom of it */
+   scrolls with the text, also when the end of the change is out of sight */
 .mdp-pill.mdp-change-pill {
   position: absolute;
   z-index: 15; /* under the top bar */
@@ -54,14 +54,7 @@
 .mdp-change-pill[data-on='code'] {
   background: var(--code-bg);
 }
-.mdp-change-pill[data-where='stuck'] {
-  position: fixed;
-}
-.mdp-change-pill:is(
-  [data-where='under'],
-  [data-where='over'],
-  [data-where='stuck']
-) {
+.mdp-change-pill:is([data-where='under'], [data-where='over']) {
   border-radius: 0 0 6px 6px;
 }
 .mdp-pill.mdp-change-pill button {
