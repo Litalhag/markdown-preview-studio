@@ -5,6 +5,7 @@
 //   lastLine  the box of the last line of text of its last block (or null)
 //   edge      the inline-end edge of the highlight: its right edge, or its left edge when it reads right to left
 //   nextTop   the top of whatever comes after the change (or null when nothing does)
+//   below     how far the shape reaches under the run (a few pixels of tint); the tab hangs from its edge
 //   outside   for a change that ends in a table row: { edge, top, bottom } of the table's inline end and that row
 //
 // The button goes, in this order:
@@ -19,6 +20,7 @@ export function placeMarkButton({
   edge,
   rtl,
   nextTop,
+  below = 0,
   outside = null,
   pill,
   view,
@@ -43,9 +45,9 @@ export function placeMarkButton({
       where = 'line'
       top = lastLine.top + (lastLine.bottom - lastLine.top - pill.height) / 2
     } else {
-      const space = nextTop === null ? Infinity : nextTop - run.bottom
+      const space = nextTop === null ? Infinity : nextTop - run.bottom - below
       where = space >= pill.height ? 'under' : 'over'
-      top = run.bottom
+      top = run.bottom + below
     }
   }
   return { top, left, where }

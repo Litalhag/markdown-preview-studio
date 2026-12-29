@@ -73,6 +73,34 @@ test('placeMarkButton: a last line with no room: right under the change, touchin
   assert.strictEqual(spot.left + pill.width, 565)
 })
 
+test('placeMarkButton: the tab hangs from the bottom of the shape, which reaches a little under the block', async () => {
+  const { placeMarkButton } = await load()
+  const spot = placeMarkButton({
+    ...base,
+    lastLine: box(233, 260, 40, 540),
+    below: 4,
+  })
+  assert.strictEqual(spot.where, 'under')
+  assert.strictEqual(spot.top, 264)
+  const tight = placeMarkButton({
+    ...base,
+    lastLine: box(233, 260, 40, 540),
+    nextTop: 280,
+    below: 4,
+  })
+  assert.strictEqual(
+    tight.where,
+    'over',
+    'the shape takes part of the space under the block',
+  )
+})
+
+test('placeMarkButton: the extra tint under the block does not push the button off its line', async () => {
+  const { placeMarkButton } = await load()
+  const spot = placeMarkButton({ ...base, nextTop: 262, below: 4 })
+  assert.strictEqual(spot.where, 'line')
+})
+
 test('placeMarkButton: under the last block of the document, there is always room', async () => {
   const { placeMarkButton } = await load()
   const spot = placeMarkButton({ ...base, lastLine: null, nextTop: null })

@@ -4,6 +4,7 @@ body.vscode-body[data-mdp-theme] {
   color: var(--text) !important;
   line-height: 1.7;
   --mdp-top: 46px; /* height of the top bar */
+  isolation: isolate; /* the shapes behind the changes (z-index: -1) paint above this background, behind the text */
   padding-top: calc(var(--mdp-top) + 28px);
 }
 body[data-mdp-theme] .markdown-body {

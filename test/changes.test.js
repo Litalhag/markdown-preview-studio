@@ -466,57 +466,116 @@ test('a changed code block gets the code background, not the tint', async () => 
   assert.strictEqual(p.pills[0].dataset.on, 'code');
 });
 
-// ---------- A run of neighboring blocks looks like one change ----------
-test('neighboring changes are joined, the last one of a run is not, separate changes are not', async () => {
+// ---------- One shape behind each change ----------
+// jsdom has no layout: every block is 30px high with `gap`px between neighbors, the column is 100..700,
+// and a list item starts 40px further in
+const geometry = (page, gap) => page.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
+  const zero = { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
+  if (this.classList.contains('mdp-change-pill')) return { top: 0, bottom: 20, left: 0, right: 100, width: 100, height: 20 };
+  if (this.classList.contains('markdown-body')) return { top: 0, bottom: 3000, left: 100, right: 700, width: 600, height: 3000 };
+  const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config), li')].indexOf(this);
+  if (n < 0) return zero;
+  const top = n * (30 + ${gap}), left = this.tagName === 'LI' ? 140 : 100;
+  return { top, bottom: top + 30, left, right: 700, width: 700 - left, height: 30 };
+}`);
+const boxOf = (shape) => ['top', 'left', 'width', 'height'].map((name) => parseFloat(shape.style[name]));
+
+test('one shape for each change, from its first block to its last, on the edges of the column', async () => {
   const p = await new Preview().show(doc('A', 'B', 'C', 'D'));
-  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
-    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config)')].indexOf(this);
-    // every block is 30px high with 16px between
-    return { top: n * 46, bottom: n * 46 + 30, left: 0, right: 100, width: 100, height: 30 };
-  }`);
+  geometry(p, 16);
   await p.show(doc('A', 'New one', 'New two', 'New three', 'B', 'C', 'D new'));
-  assert.deepStrictEqual(p.joined, ['New one', 'New two'], 'the gaps inside the run, not after its last block');
-  assert.strictEqual(p.pills.length, 2, 'one button for the run, one for the other change');
-  const gaps = [...p.document.querySelectorAll('.mdp-join')].map((node) => node.style.getPropertyValue('--mdp-gap'));
-  assert.deepStrictEqual(gaps, ['16px', '16px'], 'the fill reaches exactly across the gap');
-  assert.strictEqual(p.document.querySelectorAll('.mdp-tight, .mdp-after-tight').length, 0, 'the spacing is not changed');
-  await p.show(doc('A', 'New one', 'New two', 'New three', 'B', 'C', 'D new'));
-  assert.deepStrictEqual(p.joined, ['New one', 'New two'], 'and again after another update');
+  assert.strictEqual(p.shapes.length, 2, 'a run of three blocks is one shape, the other change is another');
+  assert.strictEqual(p.pills.length, 2);
+  // blocks are 46px apart: "New one" is the third block (top 92), "New three" the fifth (bottom 214)
+  assert.deepStrictEqual(boxOf(p.shapes[0]), [88, 92, 613, 130], '4px above and below, 8px out on the bar side, 5px on the other');
+  assert.strictEqual(p.shapes[0].dataset.side, 'left');
+  assert.deepStrictEqual(p.document.querySelectorAll('.mdp-new').length, 4, 'the blocks keep their marker, they are not painted');
 });
 
-test('a heading in a run is joined like the other blocks', async () => {
-  const p = await new Preview().show(doc('A', 'B'));
-  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
-    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config)')].indexOf(this);
-    return { top: n * 46, bottom: n * 46 + 30, left: 0, right: 100, width: 100, height: 30 };
-  }`);
-  await p.show('# Title\n\nA\n\nNew para\n\n## New heading\n\nNew after\n\nB\n');
-  assert.deepStrictEqual(p.marked, ['New para', 'New heading', 'New after']);
-  assert.deepStrictEqual(p.joined, ['New para', 'New heading']);
-});
-
-test('when a change is read its blocks are no longer joined', async () => {
-  const p = await new Preview().show(doc('A', 'B'));
-  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
-    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config)')].indexOf(this);
-    return { top: n * 46, bottom: n * 46 + 30, left: 0, right: 100, width: 100, height: 30 };
-  }`);
-  await p.show(doc('A', 'New one', 'New two', 'B'));
-  assert.deepStrictEqual(p.joined, ['New one']);
-  p.markChange(0);
-  assert.deepStrictEqual(p.joined, []);
-  assert.strictEqual(p.document.querySelectorAll('[style*="--mdp-gap"]').length, 0);
-});
-
-test('blocks of different widths are not joined: a list under a paragraph keeps its own area', async () => {
+test('a paragraph and a list in one change: one shape, the list does not step in', async () => {
   const mixed = (...parts) => '# Title\n\n' + parts.join('\n\n') + '\n';
   const p = await new Preview().show(mixed('A', '- one\n- two', 'B'));
-  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
-    if (this.classList.contains('mdp-change-pill')) return { top: 0, bottom: 20, left: 0, right: 100, width: 100, height: 20 };
-    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config), li')].indexOf(this);
-    const indent = this.tagName === 'LI' ? 40 : 0; // the list is indented
-    return { top: n * 46, bottom: n * 46 + 30, left: indent, right: 100, width: 100 - indent, height: 30 };
-  }`);
+  geometry(p, 16);
   await p.show(mixed('A', 'New paragraph', '- new one\n- new two', 'B'));
-  assert.deepStrictEqual(p.joined, ['new one'], 'the two list items are joined, the paragraph above them is not');
+  assert.strictEqual(p.shapes.length, 1);
+  const [, left, width] = boxOf(p.shapes[0]);
+  assert.strictEqual(left, 92, 'the edge of the column, not the edge of the list item');
+  assert.strictEqual(width, 613);
+});
+
+test('a tight list: the extra tint does not reach into the items next to the change', async () => {
+  const list = (...items) => '# Title\n\n' + items.map((item) => `- ${item}`).join('\n') + '\n';
+  const p = await new Preview().show(list('one', 'two', 'three'));
+  geometry(p, 0);
+  await p.show(list('one', 'two changed', 'three'));
+  const [top, , , height] = boxOf(p.shapes[0]);
+  assert.deepStrictEqual([top, height], [90, 30], 'exactly the item: nothing above, nothing below');
+});
+
+test('the tint reaches only as far as the free space: 2px free means 2px', async () => {
+  const p = await new Preview().show(doc('A', 'B'));
+  geometry(p, 2);
+  await p.show(doc('A', 'New', 'B'));
+  const [top, , , height] = boxOf(p.shapes[0]);
+  assert.deepStrictEqual([top, height], [2 * 32 - 2, 30 + 4]);
+});
+
+test('a Hebrew change has its bar on the right, and the first block decides in a mixed change', async () => {
+  const hebrew = (...blocks) => '# כותרת\n\n' + blocks.join('\n\n') + '\n';
+  const p = await new Preview().show(hebrew('א', 'ב'));
+  geometry(p, 16);
+  await p.show(hebrew('א', 'חדש', 'ב'));
+  assert.strictEqual(p.shapes[0].dataset.side, 'right');
+  const [, left, width] = boxOf(p.shapes[0]);
+  assert.deepStrictEqual([left, width], [95, 613], '5px out on the left, 8px on the right');
+  const mixed = await new Preview().show(doc('A', 'B'));
+  geometry(mixed, 16);
+  await mixed.show('# Title\n\nA\n\nEnglish first\n\nעברית אחר כך\n\nB\n');
+  assert.strictEqual(mixed.shapes.length, 1);
+  assert.strictEqual(mixed.shapes[0].dataset.side, 'left', 'the first block is English');
+});
+
+test('the shape of the current change has the current color, and follows the arrows', async () => {
+  const p = await threeChanges();
+  assert.ok(p.shapes.every((shape) => shape.dataset.current === 'false'));
+  p.step(1);
+  p.step(1);
+  assert.deepStrictEqual(p.shapes.map((shape) => shape.dataset.current), ['false', 'true', 'false']);
+});
+
+test('new text makes the shape of its change flash, and only for a moment', async () => {
+  const p = await new Preview().show(doc('A', 'B'));
+  assert.strictEqual(p.document.querySelectorAll('.mdp-shape.mdp-fresh').length, 0, 'nothing is new when the file opens');
+  await p.show(doc('A', 'New', 'B'));
+  assert.strictEqual(p.document.querySelectorAll('.mdp-shape.mdp-fresh').length, 1);
+  assert.strictEqual(p.document.querySelectorAll('.markdown-body .mdp-fresh').length, 1, 'the block only carries the marker');
+  await settle(1700);
+  assert.strictEqual(p.document.querySelectorAll('.mdp-fresh').length, 0);
+});
+
+test('the tab under the last block joins the corner of the shape; reading the change removes the shape', async () => {
+  const p = await new Preview().show(doc('A', 'B'));
+  geometry(p, 40); // room for the tab under the change
+  await p.show(doc('A', 'New', 'B'));
+  assert.strictEqual(p.pills[0].dataset.where, 'under');
+  assert.strictEqual(p.shapes[0].dataset.tab, 'right');
+  p.markChange(0);
+  assert.strictEqual(p.shapes.length, 0);
+  assert.strictEqual(p.document.querySelectorAll('.mdp-shape').length, 0);
+});
+
+test('a folded change has no shape and no button', async () => {
+  const p = await new Preview().show(doc('A', 'B'));
+  await p.show(doc('A', 'New', 'B'));
+  assert.strictEqual(p.shapes.length, 1);
+  p.document.querySelector('.mdp-new').classList.add('mdp-hidden');
+  p.window.dispatchEvent(new p.window.Event('resize'));
+  assert.strictEqual(p.shapes.length, 0);
+  assert.strictEqual(p.pills.length, 0);
+});
+
+test('the shapes are in their own layer, not in the document', async () => {
+  const p = await threeChanges();
+  assert.ok(!p.document.querySelector('.markdown-body .mdp-shape'));
+  assert.strictEqual(p.document.querySelectorAll('#mdp-ui .mdp-shapes .mdp-shape').length, 3);
 });

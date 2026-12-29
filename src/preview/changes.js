@@ -39,7 +39,10 @@ export function trackChanges() {
   })
   for (const { node } of fresh) {
     node.classList.add('mdp-fresh')
-    setTimeout(() => node.classList.remove('mdp-fresh'), FRESH_MS)
+    setTimeout(() => {
+      node.classList.remove('mdp-fresh')
+      showChanges() // the shape of its change stops flashing
+    }, FRESH_MS)
   }
   showChanges()
 }

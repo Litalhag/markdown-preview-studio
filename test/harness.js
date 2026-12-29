@@ -82,7 +82,7 @@ class Preview {
   markChange(index) { this.pills[index].querySelector('button').click(); }
   // The top bar button for the change the arrows are on
   get readNext() { return this.document.querySelector('.mdp-changes [data-act="read-next"]'); }
-  get joined() { return [...this.document.querySelectorAll('.mdp-join')].map((node) => node.textContent.replace(/\s+/g, ' ').trim()); }
+  get shapes() { return [...this.document.querySelectorAll('.mdp-shape')].filter((shape) => !shape.hidden); }
   get current() { return [...this.document.querySelectorAll('.mdp-current')].map((node) => node.textContent.replace(/\s+/g, ' ').trim()); }
   // Close the file and open it again: only localStorage survives
   reopen() { return new Preview(this.storage, this.id); }

@@ -22,6 +22,7 @@ ui.innerHTML = `
       </div>
     </div>
     <div class="mdp-menu" role="menu" hidden>${THEMES.map(menuItem).join('')}</div>
+    <div class="mdp-shapes"></div>
     <div class="mdp-pills"></div>
     <div class="mdp-pill mdp-selection" hidden><button type="button">${ICONS.agent}Copy for agent</button></div>`
 
@@ -32,5 +33,6 @@ export const themeButton = ui.querySelector('[data-act="theme"]')
 export const progress = ui.querySelector('.mdp-progress')
 export const changesBar = ui.querySelector('.mdp-changes')
 export const topBar = ui.querySelector('.mdp-top')
+export const shapeLayer = ui.querySelector('.mdp-shapes')
 export const pillLayer = ui.querySelector('.mdp-pills')
 export const selectionPill = ui.querySelector('.mdp-selection')
