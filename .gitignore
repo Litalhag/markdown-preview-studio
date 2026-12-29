@@ -4,3 +4,4 @@ node_modules
 .private/
 media/preview.js
 media/preview.css
+dist/

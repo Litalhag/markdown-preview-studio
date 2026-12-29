@@ -42,7 +42,7 @@
     "pretest": "npm run build",
     "format": "prettier --write",
     "vscode:prepublish": "npm run build",
-    "package": "npx @vscode/vsce package"
+    "package": "npx @vscode/vsce package --out dist/"
   },
   "devDependencies": {
     "@vscode/vsce": "^4.1.1",

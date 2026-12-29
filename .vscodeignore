@@ -10,3 +10,4 @@ CLAUDE.md
 .prettierrc.json
 .prettierignore
 .github/**
+dist/**
