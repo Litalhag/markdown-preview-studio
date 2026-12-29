@@ -579,3 +579,25 @@ test('the shapes are in their own layer, not in the document', async () => {
   assert.ok(!p.document.querySelector('.markdown-body .mdp-shape'));
   assert.strictEqual(p.document.querySelectorAll('#mdp-ui .mdp-shapes .mdp-shape').length, 3);
 });
+
+test('a change that ends the other way than it starts: the button stays off the bar', async () => {
+  const left = async (source) => {
+    const p = await new Preview().show(doc('A', 'B'));
+    geometry(p, 16);
+    await p.show(source);
+    return { p, pill: p.pills[0], shape: p.shapes[0] };
+  };
+  // English first, Hebrew last: the bar is on the left, and the button is at the left end of the Hebrew paragraph
+  const mixed = await left('# Title\n\nA\n\nEnglish first\n\nעברית בסוף\n\nB\n');
+  assert.strictEqual(mixed.shape.dataset.side, 'left');
+  assert.strictEqual(parseFloat(mixed.pill.style.left), 100, 'it starts where the text column starts (the shape starts at 92)');
+  // Hebrew first, English last: the bar is on the right, and the button ends where the column ends
+  const reverse = await left('# Title\n\nA\n\nעברית קודם\n\nEnglish last\n\nB\n');
+  assert.strictEqual(reverse.shape.dataset.side, 'right');
+  assert.strictEqual(parseFloat(reverse.pill.style.left) + 100, 700, 'its right end is the end of the column (the shape ends at 708)');
+  // Not mixed: flush with the end of the shape, as before
+  const english = await left(doc('A', 'English only', 'B'));
+  assert.strictEqual(parseFloat(english.pill.style.left) + 100, 705);
+  const hebrew = await left('# Title\n\nA\n\nרק עברית\n\nB\n');
+  assert.strictEqual(parseFloat(hebrew.pill.style.left), 95);
+});

@@ -54,3 +54,25 @@ test('freeReach: up to 4px, never into a neighbor', async () => {
   )
   assert.strictEqual(freeReach(16, null), 4)
 })
+
+test('buttonEdge: flush with the end of the shape, where the end is not the side of the bar', async () => {
+  const { buttonEdge, shapeBox } = await load()
+  const run = { top: 0, bottom: 100 }
+  const ltr = shapeBox({ run, column, rtl: false, up: 0, down: 0 })
+  const rtl = shapeBox({ run, column, rtl: true, up: 0, down: 0 })
+  assert.strictEqual(buttonEdge({ shape: ltr, column, rtl: false }), 705)
+  assert.strictEqual(buttonEdge({ shape: rtl, column, rtl: true }), 95)
+})
+
+test('buttonEdge: when the last block reads the other way, the button keeps off the bar', async () => {
+  const { buttonEdge, shapeBox } = await load()
+  const run = { top: 0, bottom: 100 }
+  const bar = shapeBox({ run, column, rtl: false, up: 0, down: 0 }) // starts in English: the bar is on the left
+  assert.strictEqual(
+    buttonEdge({ shape: bar, column, rtl: true }),
+    100,
+    'from where the column starts, not the shape',
+  )
+  const right = shapeBox({ run, column, rtl: true, up: 0, down: 0 }) // starts in Hebrew: the bar is on the right
+  assert.strictEqual(buttonEdge({ shape: right, column, rtl: false }), 700)
+})

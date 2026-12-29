@@ -27,3 +27,13 @@ export function shapeBox({ run, column, rtl, up, down }) {
     side: rtl ? 'right' : 'left',
   }
 }
+
+// The edge the "Mark as read" button lines up with: the end of the shape, where the last block ends (its right edge
+// when it reads left to right, its left edge when it reads right to left).
+// When the last block reads the other way than the first one, that end is the side of the bar. Then the button
+// starts where the text column starts, and the bar stays whole
+export function buttonEdge({ shape, column, rtl }) {
+  const barIsAtEnd = (shape.side === 'left') === rtl
+  if (barIsAtEnd) return rtl ? column.left : column.right
+  return rtl ? shape.left : shape.left + shape.width
+}

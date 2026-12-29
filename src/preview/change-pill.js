@@ -12,7 +12,7 @@ import { element, root, setAttribute } from './dom.js'
 import { ICONS } from './icons.js'
 import { placeMarkButton } from './placement.js'
 import { session } from './session.js'
-import { freeReach, shapeBox } from './shape.js'
+import { buttonEdge, freeReach, shapeBox } from './shape.js'
 import { pillLayer, shapeLayer } from './ui.js'
 
 // The box around some boxes. Boxes of hidden (folded) blocks have no size and are left out
@@ -123,7 +123,8 @@ function shapeFor(run, rectOf, column) {
 }
 
 // Where the button of one change goes: at the end of the last line, flush with the end of the shape
-function spotFor(run, shape, pillSize) {
+// (or with the column, when the end of the shape is the side of the bar)
+function spotFor(run, shape, column, pillSize) {
   const { units } = session
   const last = units[run[1]].node
   const rtl = isRtl(last)
@@ -133,7 +134,7 @@ function spotFor(run, shape, pillSize) {
   const box = holder.getBoundingClientRect()
   const table = inTable ? last.closest('table')?.getBoundingClientRect() : null
   const row = inTable ? last.getBoundingClientRect() : null
-  const shapeEnd = rtl ? shape.left : shape.left + shape.width
+  const shapeEnd = buttonEdge({ shape, column, rtl })
   return placeMarkButton({
     run: shape.run,
     lastLine: lastLineOf(holder),
@@ -175,7 +176,7 @@ export function placeChangePill() {
     hidden[i] ? null : shapeFor(run, rectOf, column),
   )
   const spots = runs.map((run, i) =>
-    boxes[i] ? spotFor(run, boxes[i], pillSize) : null,
+    boxes[i] ? spotFor(run, boxes[i], column, pillSize) : null,
   )
   runs.forEach((run, index) => {
     const shape = shapes[index],
