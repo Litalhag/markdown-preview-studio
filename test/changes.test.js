@@ -226,21 +226,25 @@ const threeChanges = async () => {
 test('the label says "3 changed" until the arrows are used, then "1 of 3"', async () => {
   const p = await threeChanges();
   assert.strictEqual(p.bar, '3 changed');
-  assert.strictEqual(p.pill.hidden, true, 'no button before a change is current');
+  assert.strictEqual(p.pills.length, 3, 'every change has its button, all the time');
+  assert.strictEqual(p.pill, null, 'none of them is the current one yet');
+  assert.strictEqual(p.readNext.style.display, 'none', '"Read, next" waits for the first arrow click');
   p.step(1);
   assert.strictEqual(p.bar, '1 of 3');
-  assert.strictEqual(p.pill.hidden, false);
+  assert.strictEqual(p.pills.length, 3);
+  assert.deepStrictEqual(p.pills.map((pill) => pill.dataset.current), ['true', 'false', 'false']);
   p.step(1);
   assert.strictEqual(p.bar, '2 of 3');
+  assert.deepStrictEqual(p.pills.map((pill) => pill.dataset.current), ['false', 'true', 'false']);
   p.step(-1);
   p.step(-1);
   assert.strictEqual(p.bar, '3 of 3', 'wraps around');
 });
 
-test('the button is not in the document, and the top bar has no check button', async () => {
+test('the buttons are not in the document, and the top bar has no check button', async () => {
   const p = await threeChanges();
   p.step(1);
-  assert.ok(!p.document.querySelector('.markdown-body .mdp-change-pill'), 'it does not move the text');
+  assert.ok(!p.document.querySelector('.markdown-body .mdp-change-pill'), 'they do not move the text');
   assert.ok(p.document.querySelector('#mdp-ui .mdp-change-pill'));
   assert.ok(!p.document.querySelector('.mdp-top [data-act="read-one"], .mdp-counter'));
   assert.ok(p.document.querySelector('.mdp-top [data-act="read-all"]'), 'Mark all as read stays');
@@ -283,32 +287,33 @@ test('a run of neighboring changes is one change: one stop, one count, all of it
   assert.deepStrictEqual(p.current, ['D new']);
 });
 
-test('the button on a change under the mouse: it marks that change, and the next one becomes current', async () => {
+test('the button of a change that is not the current one marks that change, and the next one becomes current', async () => {
   const p = await threeChanges();
-  p.hover('C new');
-  assert.strictEqual(p.pill.hidden, false, 'shown for the change under the mouse, nothing is current');
-  p.markChangeAsRead();
+  p.markChange(1); // C new, nothing is current
   assert.deepStrictEqual(p.marked, ['A new', 'E new']);
   assert.deepStrictEqual(p.current, ['E new'], 'the next unread one after the one I read');
-  p.hover('A new');
-  p.markChangeAsRead(); // not the current one, but it is the one under the mouse
+  assert.strictEqual(p.pills.length, 2);
+  p.markChange(0); // A new, while E new is current
   assert.deepStrictEqual(p.marked, ['E new']);
   assert.deepStrictEqual(p.current, ['E new']);
 });
 
-test('the mouse leaves a change: the button goes back to the current change, or hides', async () => {
+test('"Read, next" in the top bar does the same as the button on the current change', async () => {
   const p = await threeChanges();
-  p.hover('A new');
-  assert.strictEqual(p.pill.hidden, false);
-  p.unhover();
-  assert.strictEqual(p.pill.hidden, false, 'a moment to reach the button');
-  await settle(350);
-  assert.strictEqual(p.pill.hidden, true, 'nothing is current');
-  p.step(1);
-  p.hover('E new');
-  p.unhover();
-  await settle(350);
-  assert.strictEqual(p.pill.hidden, false, 'the current change has it');
+  p.step(1); // A new
+  assert.strictEqual(p.readNext.style.display, '');
+  assert.strictEqual(p.readNext.textContent.trim(), 'Read, next');
+  assert.strictEqual(p.readNext.title, 'Mark this change as read and go to the next');
+  p.readNext.click();
+  assert.deepStrictEqual(p.marked, ['C new', 'E new']);
+  assert.deepStrictEqual(p.current, ['C new']);
+  assert.strictEqual(p.bar, '1 of 2');
+  p.readNext.click();
+  p.readNext.click();
+  assert.strictEqual(p.bar, '');
+  assert.strictEqual(p.document.querySelector('.mdp-changes').hidden, true);
+  const again = await p.reopen().show(doc('A new', 'B', 'C new', 'D', 'E new'));
+  assert.strictEqual(again.readNext.style.display, 'none', 'and it waits again after reopening');
 });
 
 test('after reading a change the page only scrolls when the next change is out of sight', async () => {
@@ -332,7 +337,8 @@ test('mark one read: it is still read after closing and reopening the file', asy
   const again = await p.reopen().show(doc('A new', 'B', 'C new', 'D', 'E new'));
   assert.deepStrictEqual(again.marked, ['C new', 'E new']);
   assert.strictEqual(again.bar, '2 changed');
-  assert.strictEqual(again.pill.hidden, true);
+  assert.strictEqual(again.pills.length, 2, 'a button on each change that is left');
+  assert.strictEqual(again.pill, null);
 });
 
 test('mark one read, then the agent edits again: the read one stays read, the new edit is marked', async () => {
@@ -369,7 +375,7 @@ test('marking the last change hides the changes side of the bar and the button',
   p.step(1);
   p.markChangeAsRead();
   assert.strictEqual(p.document.querySelector('.mdp-changes').hidden, true);
-  assert.strictEqual(p.pill.hidden, true);
+  assert.strictEqual(p.pills.length, 0);
   assert.deepStrictEqual(p.marked, []);
   assert.deepStrictEqual(p.current, []);
   assert.ok(!p.document.querySelector('.mdp-tools').hidden, 'the buttons side stays');
@@ -384,7 +390,7 @@ test('marking the last change keeps "removed" and Mark all as read until they ar
   assert.strictEqual(p.bar, '1 of 1, 1 removed');
   p.markChangeAsRead();
   assert.strictEqual(p.bar, '1 removed');
-  assert.strictEqual(p.pill.hidden, true);
+  assert.strictEqual(p.pills.length, 0);
   for (const arrow of p.document.querySelectorAll('.mdp-top [data-step]')) assert.strictEqual(arrow.style.display, 'none');
   p.markAsRead();
   assert.strictEqual(p.bar, '');
@@ -422,6 +428,95 @@ test('mark one read: the page stays quiet, no refresh loop', async () => {
   p.step(1);
   p.markChangeAsRead();
   assert.strictEqual(await p.mutations(), 0);
-  p.hover('E new');
-  assert.strictEqual(await p.mutations(), 0, 'and so does the button when it moves');
+  p.step(1);
+  assert.strictEqual(await p.mutations(), 0, 'and so do the buttons and the fill between blocks');
+});
+
+// ---------- How the button looks and where it is placed ----------
+test('the button of the current change is marked, the others are not', async () => {
+  const p = await threeChanges();
+  assert.ok(p.pills.every((pill) => pill.dataset.current === 'false'));
+  p.step(1);
+  p.step(1);
+  assert.deepStrictEqual(p.pills.map((pill) => pill.dataset.current), ['false', 'true', 'false']);
+});
+
+test('the button is in the page coordinates: it moves with the text, not with the window', async () => {
+  const p = await threeChanges();
+  assert.notStrictEqual(p.pills[0].dataset.where, 'stuck');
+  assert.strictEqual(p.pills[0].style.position, '', 'only "stuck" is fixed, and that is a style rule on data-where');
+});
+
+test('a changed table row: the button is placed for a table, and reading it works', async () => {
+  const table = (cell) => `| a | b |\n| - | - |\n| c | ${cell} |\n`;
+  const p = await new Preview().show('# Title\n\n' + table('d'));
+  await p.show('# Title\n\n' + table('d changed'));
+  assert.deepStrictEqual(p.marked, ['c d changed']);
+  assert.strictEqual(p.pills.length, 1);
+  assert.strictEqual(p.pills[0].dataset.where, 'outside', 'jsdom has no layout, so the table has room on its right');
+  p.step(1);
+  p.markChangeAsRead();
+  assert.strictEqual(p.bar, '');
+});
+
+test('a changed code block gets the code background, not the tint', async () => {
+  const code = (text) => '# Title\n\nText.\n\n```js\n' + text + '\n```\n';
+  const p = await new Preview().show(code('a = 1'));
+  await p.show(code('a = 2'));
+  assert.strictEqual(p.pills[0].dataset.on, 'code');
+});
+
+// ---------- A run of neighboring blocks looks like one change ----------
+test('neighboring changes are joined, the last one of a run is not, separate changes are not', async () => {
+  const p = await new Preview().show(doc('A', 'B', 'C', 'D'));
+  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
+    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config)')].indexOf(this);
+    // every block is 30px high with 16px between
+    return { top: n * 46, bottom: n * 46 + 30, left: 0, right: 100, width: 100, height: 30 };
+  }`);
+  await p.show(doc('A', 'New one', 'New two', 'New three', 'B', 'C', 'D new'));
+  assert.deepStrictEqual(p.joined, ['New one', 'New two'], 'the gaps inside the run, not after its last block');
+  assert.strictEqual(p.pills.length, 2, 'one button for the run, one for the other change');
+  const gaps = [...p.document.querySelectorAll('.mdp-join')].map((node) => node.style.getPropertyValue('--mdp-gap'));
+  assert.deepStrictEqual(gaps, ['16px', '16px'], 'the fill reaches exactly across the gap');
+  assert.strictEqual(p.document.querySelectorAll('.mdp-tight, .mdp-after-tight').length, 0, 'the spacing is not changed');
+  await p.show(doc('A', 'New one', 'New two', 'New three', 'B', 'C', 'D new'));
+  assert.deepStrictEqual(p.joined, ['New one', 'New two'], 'and again after another update');
+});
+
+test('a heading in a run is joined like the other blocks', async () => {
+  const p = await new Preview().show(doc('A', 'B'));
+  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
+    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config)')].indexOf(this);
+    return { top: n * 46, bottom: n * 46 + 30, left: 0, right: 100, width: 100, height: 30 };
+  }`);
+  await p.show('# Title\n\nA\n\nNew para\n\n## New heading\n\nNew after\n\nB\n');
+  assert.deepStrictEqual(p.marked, ['New para', 'New heading', 'New after']);
+  assert.deepStrictEqual(p.joined, ['New para', 'New heading']);
+});
+
+test('when a change is read its blocks are no longer joined', async () => {
+  const p = await new Preview().show(doc('A', 'B'));
+  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
+    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config)')].indexOf(this);
+    return { top: n * 46, bottom: n * 46 + 30, left: 0, right: 100, width: 100, height: 30 };
+  }`);
+  await p.show(doc('A', 'New one', 'New two', 'B'));
+  assert.deepStrictEqual(p.joined, ['New one']);
+  p.markChange(0);
+  assert.deepStrictEqual(p.joined, []);
+  assert.strictEqual(p.document.querySelectorAll('[style*="--mdp-gap"]').length, 0);
+});
+
+test('blocks of different widths are not joined: a list under a paragraph keeps its own area', async () => {
+  const mixed = (...parts) => '# Title\n\n' + parts.join('\n\n') + '\n';
+  const p = await new Preview().show(mixed('A', '- one\n- two', 'B'));
+  p.window.eval(`HTMLElement.prototype.getBoundingClientRect = function () {
+    if (this.classList.contains('mdp-change-pill')) return { top: 0, bottom: 20, left: 0, right: 100, width: 100, height: 20 };
+    const n = [...document.querySelectorAll('.markdown-body > :not(#mdp-config), li')].indexOf(this);
+    const indent = this.tagName === 'LI' ? 40 : 0; // the list is indented
+    return { top: n * 46, bottom: n * 46 + 30, left: indent, right: 100, width: 100 - indent, height: 30 };
+  }`);
+  await p.show(mixed('A', 'New paragraph', '- new one\n- new two', 'B'));
+  assert.deepStrictEqual(p.joined, ['new one'], 'the two list items are joined, the paragraph above them is not');
 });

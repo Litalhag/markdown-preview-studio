@@ -96,6 +96,10 @@ const runAt = (list, place) =>
     ? null
     : (list.find(([first, last]) => place >= first && place <= last) ?? null)
 
+// All the changes, as [first, last] places among the units
+export const changeRuns = runs
+export const runStartingAt = (first) => runs().find((run) => run[0] === first)
+
 // The change the arrows are on, and the change a block belongs to (or null)
 export const currentRun = () => runAt(runs(), session.current)
 export function runOfNode(node) {

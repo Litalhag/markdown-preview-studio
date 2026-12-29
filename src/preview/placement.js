@@ -3,48 +3,56 @@
 //
 //   run       the box around all the blocks of the change
 //   lastLine  the box of the last line of text of its last block (or null)
-//   edge      the inline-end edge of the last block: its right edge, or its left edge when it reads right to left
+//   edge      the inline-end edge of the highlight: its right edge, or its left edge when it reads right to left
 //   nextTop   the top of whatever comes after the change (or null when nothing does)
+//   outside   for a change that ends in a table row: { edge, top, bottom } of the table's inline end and that row
 //
 // The button goes, in this order:
-//   'gap'   under the change, in the space between it and the next block
-//   'line'  at the end of the last line, when that line leaves room for it
-//   'over'  just under the change, on top of the first line of the next block (the only place that covers text)
-//   'stuck' when the end of a long change is below the window: at the bottom of the window, over the visible part
-// Returns null when no part of the change is on screen.
+//   'outside' a table that is narrower than the window: just past the table's inline end, on the line of the row
+//   'line'    at the end of the last line, inside the highlight, flush with its inline end
+//   'under'   right under the change, touching it, like a tab that hangs from it
+//   'over'    the same place, when there is no space for it: it covers the first line of the next block
+//   'stuck'   when a long change starts in the window and ends below it: at the bottom of the window, over its text
+// Every change gets a spot, also one that is off screen: the button is in page coordinates and scrolls with the text.
 export function placeMarkButton({
   run,
   lastLine,
   edge,
   rtl,
   nextTop,
+  outside = null,
   pill,
   view,
-  barHeight,
   gap = 8,
 }) {
-  if (run.bottom < barHeight || run.top > view.height) return null
-  const left = Math.max(
-    gap,
-    Math.min(view.width - pill.width - gap, rtl ? edge : edge - pill.width),
-  )
-  const space = nextTop === null ? Infinity : nextTop - run.bottom
-  const room = lastLine && (rtl ? lastLine.left - edge : edge - lastLine.right)
-  let where, top
-  if (space >= pill.height) {
-    where = 'gap'
-    top = run.bottom + Math.min((space - pill.height) / 2, 6)
-  } else if (lastLine && room >= pill.width + gap) {
-    where = 'line'
-    top = lastLine.top + (lastLine.bottom - lastLine.top - pill.height) / 2
+  const clamp = (left) =>
+    Math.max(gap, Math.min(view.width - pill.width - gap, left))
+  const beyond = 4 // between a table and the button next to it
+  const touch = 4 // between the end of the text and the button on the same line
+  const roomOutside =
+    outside && (rtl ? outside.edge - gap : view.width - outside.edge - gap)
+  let where, top, left
+  if (outside && roomOutside >= pill.width + beyond) {
+    where = 'outside'
+    left = rtl ? outside.edge - beyond - pill.width : outside.edge + beyond
+    top = outside.top + (outside.bottom - outside.top - pill.height) / 2
   } else {
-    where = 'over'
-    top = run.bottom + 2
+    left = clamp(rtl ? edge : edge - pill.width)
+    const room =
+      lastLine && (rtl ? lastLine.left - edge : edge - lastLine.right)
+    if (lastLine && room >= pill.width + touch) {
+      where = 'line'
+      top = lastLine.top + (lastLine.bottom - lastLine.top - pill.height) / 2
+    } else {
+      const space = nextTop === null ? Infinity : nextTop - run.bottom
+      where = space >= pill.height ? 'under' : 'over'
+      top = run.bottom
+    }
   }
   const lowest = view.height - pill.height - gap
-  if (top > lowest) {
+  if (top > lowest && run.top < lowest) {
     where = 'stuck'
     top = lowest
   }
-  return { top: Math.max(barHeight + gap, top), left, where }
+  return { top, left, where }
 }

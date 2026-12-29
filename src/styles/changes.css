@@ -61,6 +61,63 @@ tr.mdp-new.mdp-current > :first-child {
 tr.mdp-new.mdp-current:dir(rtl) > :first-child {
   box-shadow: inset -3px 0 0 var(--current);
 }
+/* Neighboring changes are one change: the space between two of them is filled with the same tint and the same bar.
+   --mdp-gap is the measured space between the blocks (set in change-pill.js). Shadows only paint, so nothing moves */
+.mdp-new.mdp-join {
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    0 var(--mdp-gap) var(--tint),
+    -5px var(--mdp-gap) var(--tint),
+    5px var(--mdp-gap) var(--tint),
+    -8px 0 var(--accent),
+    -8px var(--mdp-gap) var(--accent);
+}
+.mdp-new.mdp-join:dir(rtl) {
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    0 var(--mdp-gap) var(--tint),
+    -5px var(--mdp-gap) var(--tint),
+    5px var(--mdp-gap) var(--tint),
+    8px 0 var(--accent),
+    8px var(--mdp-gap) var(--accent);
+}
+.mdp-new.mdp-current.mdp-join {
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    0 var(--mdp-gap) var(--tint),
+    -5px var(--mdp-gap) var(--tint),
+    5px var(--mdp-gap) var(--tint),
+    -8px 0 var(--current),
+    -8px var(--mdp-gap) var(--current);
+}
+.mdp-new.mdp-current.mdp-join:dir(rtl) {
+  box-shadow:
+    -5px 0 var(--tint),
+    5px 0 var(--tint),
+    0 var(--mdp-gap) var(--tint),
+    -5px var(--mdp-gap) var(--tint),
+    5px var(--mdp-gap) var(--tint),
+    8px 0 var(--current),
+    8px var(--mdp-gap) var(--current);
+}
+/* A code block keeps its own background and a narrower bar */
+pre.mdp-new.mdp-join,
+pre.mdp-new.mdp-join:dir(rtl) {
+  box-shadow:
+    0 var(--mdp-gap) var(--tint),
+    -3px 0 var(--accent),
+    -3px var(--mdp-gap) var(--accent);
+}
+pre.mdp-new.mdp-current.mdp-join,
+pre.mdp-new.mdp-current.mdp-join:dir(rtl) {
+  box-shadow:
+    0 var(--mdp-gap) var(--tint),
+    -3px 0 var(--current),
+    -3px var(--mdp-gap) var(--current);
+}
 .mdp-fresh {
   animation: mdp-fresh 1.4s ease-out;
 }

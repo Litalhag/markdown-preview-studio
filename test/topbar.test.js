@@ -28,7 +28,7 @@ test('changed and removed together, with the full text for tooltip and screen re
   const read = p.document.querySelector('.mdp-top [data-act="read-all"]');
   assert.strictEqual(read.title, 'Mark all as read');
   assert.strictEqual(read.getAttribute('aria-label'), 'Mark all as read');
-  const button = p.pill.querySelector('button');
+  const button = p.pills[0].querySelector('button');
   assert.strictEqual(button.title, 'Mark this change as read');
   assert.strictEqual(button.getAttribute('aria-label'), 'Mark this change as read');
 });

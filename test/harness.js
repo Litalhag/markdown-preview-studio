@@ -75,14 +75,14 @@ class Preview {
   markAsRead() { this.document.querySelector('.mdp-changes [data-act="read-all"]').click(); }
   // The arrows, and the "Mark as read" button that sits on a change
   step(direction) { this.document.querySelector(`.mdp-top [data-step="${direction}"]`).click(); }
-  get pill() { return this.document.querySelector('.mdp-change-pill'); }
+  // Every change has its own button, in the order of the changes. The current change has the one marked as current
+  get pills() { return [...this.document.querySelectorAll('.mdp-change-pill')].filter((pill) => !pill.hidden); }
+  get pill() { return this.pills.find((pill) => pill.dataset.current === 'true') ?? null; }
   markChangeAsRead() { this.pill.querySelector('button').click(); }
-  // The mouse moves over the changed block with this text, or away from every change
-  hover(text) {
-    const node = [...this.document.querySelectorAll('.mdp-new')].find((block) => block.textContent.includes(text));
-    node.dispatchEvent(new this.window.MouseEvent('mouseover', { bubbles: true }));
-  }
-  unhover() { this.document.body.dispatchEvent(new this.window.MouseEvent('mouseover', { bubbles: true })); }
+  markChange(index) { this.pills[index].querySelector('button').click(); }
+  // The top bar button for the change the arrows are on
+  get readNext() { return this.document.querySelector('.mdp-changes [data-act="read-next"]'); }
+  get joined() { return [...this.document.querySelectorAll('.mdp-join')].map((node) => node.textContent.replace(/\s+/g, ' ').trim()); }
   get current() { return [...this.document.querySelectorAll('.mdp-current')].map((node) => node.textContent.replace(/\s+/g, ' ').trim()); }
   // Close the file and open it again: only localStorage survives
   reopen() { return new Preview(this.storage, this.id); }

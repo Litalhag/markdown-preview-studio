@@ -34,22 +34,50 @@
   color: var(--accent);
 }
 
-/* The "Mark as read" button on a change: the same pill, smaller, so it fits in the space between two blocks */
-.mdp-change-pill {
+/* The "Mark as read" button on a change: no panel of its own. It is painted with the tint of the change it belongs to,
+   so it reads as the end of the highlight, or a tab that hangs from it. It sits in the page's own coordinates, so it
+   scrolls with the text. Only when the end of a long change is below the window does it stay at the bottom of it */
+.mdp-pill.mdp-change-pill {
+  position: absolute;
   z-index: 15; /* under the top bar */
-  padding: 2px;
-  border-radius: 8px;
-  box-shadow: 0 3px 12px #0003;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg));
   direction: ltr;
 }
-.mdp-change-pill button {
-  padding: 3px 8px;
+.mdp-change-pill[data-current='true'] {
+  background: color-mix(in srgb, var(--current) 30%, var(--bg));
+}
+.mdp-change-pill[data-on='code'] {
+  background: var(--code-bg);
+}
+.mdp-change-pill[data-where='stuck'] {
+  position: fixed;
+}
+.mdp-change-pill:is(
+  [data-where='under'],
+  [data-where='over'],
+  [data-where='stuck']
+) {
+  border-radius: 0 0 6px 6px;
+}
+.mdp-pill.mdp-change-pill button {
+  padding: 1px 8px;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.5;
+  color: var(--accent);
+  background: none;
+}
+.mdp-pill.mdp-change-pill button:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
 }
 .mdp-change-pill svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 /* A very narrow preview: the check mark alone, the text is in the tooltip */
 @media (max-width: 160px) {

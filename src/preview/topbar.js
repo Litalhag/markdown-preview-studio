@@ -2,8 +2,10 @@
 import { applyChoices, choose } from './choices.js'
 import {
   changePosition,
+  currentRun,
   goToChange,
   markAsRead,
+  markChangeAsRead,
   showCurrent,
 } from './changes.js'
 import { all, setAttribute } from './dom.js'
@@ -58,6 +60,10 @@ export function showChanges() {
   changesBar.classList.toggle('mdp-both', !!added && !!removed) // a longer label needs room sooner
   for (const button of changesBar.querySelectorAll('[data-step]'))
     button.style.display = added ? '' : 'none'
+  // "Read, next" is for the change the arrows are on, so it waits for the first arrow click
+  const next = changesBar.querySelector('[data-act="read-next"]')
+  const nextDisplay = number ? '' : 'none'
+  if (next.style.display !== nextDisplay) next.style.display = nextDisplay
   if (!added)
     all('.mdp-new').forEach((node) =>
       node.classList.remove('mdp-new', 'mdp-fresh'),
@@ -89,6 +95,7 @@ export function watchTopBar() {
     const button = event.target.closest('button')
     const act = button?.dataset.act
     if (button?.dataset.step) goToChange(+button.dataset.step)
+    else if (act === 'read-next') markChangeAsRead(currentRun())
     else if (act === 'read-all') markAsRead()
   })
   document.addEventListener('click', (event) => {

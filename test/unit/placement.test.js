@@ -3,7 +3,7 @@ const assert = require('node:assert')
 
 const load = () => import('../../src/preview/placement.js')
 
-const pill = { width: 100, height: 24 }
+const pill = { width: 100, height: 20 }
 const view = { width: 600, height: 800 }
 const box = (top, bottom, left = 40, right = 560) => ({
   top,
@@ -14,35 +14,80 @@ const box = (top, bottom, left = 40, right = 560) => ({
 const base = {
   run: box(200, 260),
   lastLine: box(233, 260, 40, 300),
-  edge: 560,
+  edge: 565, // the highlight reaches 5px past the block
   rtl: false,
   nextTop: 290,
   pill,
   view,
-  barHeight: 46,
 }
 
-test('placeMarkButton: in the gap under the change, at its right edge', async () => {
+test('placeMarkButton: at the end of the last line, flush with the end of the highlight', async () => {
   const { placeMarkButton } = await load()
   const spot = placeMarkButton(base)
-  assert.strictEqual(spot.where, 'gap')
-  assert.strictEqual(spot.left, 460)
+  assert.strictEqual(spot.where, 'line')
+  assert.strictEqual(
+    spot.left + pill.width,
+    565,
+    'its end is the end of the highlight',
+  )
   assert.ok(
-    spot.top >= 260 && spot.top + pill.height <= 290,
-    'between the change and the next block',
+    spot.top >= 233 && spot.top + pill.height <= 260,
+    'inside the last line',
   )
 })
 
-test('placeMarkButton: a Hebrew change gets it at the left edge', async () => {
+test('placeMarkButton: a Hebrew change gets it at the left end', async () => {
   const { placeMarkButton } = await load()
   const spot = placeMarkButton({
     ...base,
     rtl: true,
-    edge: 40,
+    edge: 35,
     lastLine: box(233, 260, 200, 560),
   })
-  assert.strictEqual(spot.where, 'gap')
-  assert.strictEqual(spot.left, 40)
+  assert.strictEqual(spot.where, 'line')
+  assert.strictEqual(spot.left, 35)
+})
+
+test('placeMarkButton: a few pixels between the text and the button are enough to stay on the line', async () => {
+  const { placeMarkButton } = await load()
+  // 105px of room for a 100px button: it fits, so it does not go under the block
+  const spot = placeMarkButton({ ...base, lastLine: box(233, 260, 40, 460) })
+  assert.strictEqual(spot.where, 'line')
+  const tight = placeMarkButton({ ...base, lastLine: box(233, 260, 40, 463) })
+  assert.strictEqual(
+    tight.where,
+    'under',
+    'with less than 4px to spare it does not',
+  )
+})
+
+test('placeMarkButton: a last line with no room: right under the change, touching it', async () => {
+  const { placeMarkButton } = await load()
+  const spot = placeMarkButton({ ...base, lastLine: box(233, 260, 40, 540) })
+  assert.strictEqual(spot.where, 'under')
+  assert.strictEqual(
+    spot.top,
+    260,
+    'no space between the change and the button',
+  )
+  assert.strictEqual(spot.left + pill.width, 565)
+})
+
+test('placeMarkButton: under the last block of the document, there is always room', async () => {
+  const { placeMarkButton } = await load()
+  const spot = placeMarkButton({ ...base, lastLine: null, nextTop: null })
+  assert.strictEqual(spot.where, 'under')
+})
+
+test('placeMarkButton: no room on the line and no space under it: it covers the next block', async () => {
+  const { placeMarkButton } = await load()
+  const spot = placeMarkButton({
+    ...base,
+    lastLine: box(233, 260, 40, 540),
+    nextTop: 270,
+  })
+  assert.strictEqual(spot.where, 'over')
+  assert.strictEqual(spot.top, 260)
 })
 
 test('placeMarkButton: it stays inside the window, also in a narrow one', async () => {
@@ -51,7 +96,8 @@ test('placeMarkButton: it stays inside the window, also in a narrow one', async 
   const spot = placeMarkButton({
     ...base,
     view: narrow,
-    edge: 140,
+    edge: 145,
+    lastLine: null,
     run: box(200, 260, 10, 140),
   })
   assert.ok(spot.left >= 8 && spot.left + pill.width <= narrow.width - 8)
@@ -59,44 +105,11 @@ test('placeMarkButton: it stays inside the window, also in a narrow one', async 
     ...base,
     view: narrow,
     rtl: true,
-    edge: 10,
+    edge: 5,
+    lastLine: null,
     run: box(200, 260, 10, 140),
   })
   assert.ok(rtl.left >= 8)
-})
-
-test('placeMarkButton: no gap, but room at the end of the last line: it goes there', async () => {
-  const { placeMarkButton } = await load()
-  const spot = placeMarkButton({ ...base, nextTop: 262 })
-  assert.strictEqual(spot.where, 'line')
-  assert.ok(
-    spot.top >= 233 && spot.top + pill.height <= 260,
-    'inside the last line',
-  )
-  const rtl = placeMarkButton({
-    ...base,
-    nextTop: 262,
-    rtl: true,
-    edge: 40,
-    lastLine: box(233, 260, 300, 560),
-  })
-  assert.strictEqual(rtl.where, 'line')
-})
-
-test('placeMarkButton: no gap and no room on the last line: it covers the first line of the next block', async () => {
-  const { placeMarkButton } = await load()
-  const spot = placeMarkButton({
-    ...base,
-    nextTop: 262,
-    lastLine: box(233, 260, 40, 540),
-  })
-  assert.strictEqual(spot.where, 'over')
-  assert.strictEqual(spot.top, 262)
-})
-
-test('placeMarkButton: the last block of the document has all the room it needs below', async () => {
-  const { placeMarkButton } = await load()
-  assert.strictEqual(placeMarkButton({ ...base, nextTop: null }).where, 'gap')
 })
 
 test('placeMarkButton: a change that goes below the window keeps the button at the bottom of it', async () => {
@@ -108,26 +121,82 @@ test('placeMarkButton: a change that goes below the window keeps the button at t
     nextTop: 2030,
   })
   assert.strictEqual(spot.where, 'stuck')
-  assert.strictEqual(spot.top, 800 - 24 - 8)
+  assert.strictEqual(spot.top, 800 - pill.height - 8)
 })
 
-test('placeMarkButton: it never goes under the top bar, and is null when the change is off screen', async () => {
+test('placeMarkButton: a change that is off screen still gets its place, in page coordinates', async () => {
+  const { placeMarkButton } = await load()
+  const above = placeMarkButton({
+    ...base,
+    run: box(-300, -240),
+    lastLine: box(-267, -240, 40, 300),
+    nextTop: -210,
+  })
+  assert.strictEqual(above.where, 'line')
+  assert.ok(
+    above.top < 0,
+    'it is just above the window, and scrolls into view with the text',
+  )
+  const below = placeMarkButton({
+    ...base,
+    run: box(900, 960),
+    lastLine: box(933, 960, 40, 300),
+    nextTop: 990,
+  })
+  assert.strictEqual(
+    below.where,
+    'line',
+    'a change that starts below the window is not stuck to it',
+  )
+})
+
+// A change that ends in a table row
+const table = {
+  ...base,
+  run: box(200, 260, 40, 400),
+  edge: 400,
+  lastLine: box(233, 260, 340, 395),
+  outside: { edge: 400, top: 230, bottom: 260 },
+}
+
+test('placeMarkButton: a table narrower than the window: past its end, on the line of the row', async () => {
+  const { placeMarkButton } = await load()
+  const spot = placeMarkButton(table)
+  assert.strictEqual(spot.where, 'outside')
+  assert.strictEqual(spot.left, 404, 'just past the table')
+  assert.ok(spot.top >= 230 && spot.top + pill.height <= 260, 'on the row')
+})
+
+test('placeMarkButton: a Hebrew table: past its left end', async () => {
   const { placeMarkButton } = await load()
   const spot = placeMarkButton({
-    ...base,
-    run: box(-300, 50),
-    lastLine: box(20, 50, 40, 300),
-    nextTop: 51,
+    ...table,
+    rtl: true,
+    edge: 200,
+    lastLine: box(233, 260, 205, 260),
+    outside: { edge: 200, top: 230, bottom: 260 },
   })
-  assert.ok(spot.top >= 46 + 8)
+  assert.strictEqual(spot.where, 'outside')
+  assert.strictEqual(spot.left + pill.width, 196)
+})
+
+test('placeMarkButton: a table as wide as the window: inside the last cell', async () => {
+  const { placeMarkButton } = await load()
+  const full = {
+    ...table,
+    run: box(200, 260, 8, 592),
+    edge: 592,
+    lastLine: box(233, 260, 520, 560),
+    outside: { edge: 592, top: 230, bottom: 260 },
+  }
+  const spot = placeMarkButton({ ...full, lastLine: box(233, 260, 520, 560) })
+  assert.notStrictEqual(spot.where, 'outside')
+  const roomy = placeMarkButton({ ...full, lastLine: box(233, 260, 300, 400) })
   assert.strictEqual(
-    placeMarkButton({ ...base, run: box(-300, 30) }),
-    null,
-    'above the top bar',
+    roomy.where,
+    'line',
+    'inside the cell, at the end of its text',
   )
-  assert.strictEqual(
-    placeMarkButton({ ...base, run: box(900, 960) }),
-    null,
-    'below the window',
-  )
+  assert.strictEqual(roomy.left + pill.width, 592)
+  assert.strictEqual(spot.where, 'under', 'a cell with no room: under the row')
 })

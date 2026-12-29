@@ -70,6 +70,9 @@
   border-radius: 50%;
   background: var(--accent);
 }
+.mdp-changes [data-act='read-next'] {
+  padding-inline: 8px;
+}
 .mdp-changes [data-act='read-all'] {
   margin-left: 8px;
   padding-inline: 8px;
@@ -90,6 +93,14 @@
   margin-right: auto;
 }
 /* As the bar gets narrower: first "Mark all as read" becomes the icon, then the counts become numbers */
+@container (max-width: 560px) {
+  .mdp-next-text {
+    display: none;
+  }
+  .mdp-changes [data-act='read-next'] {
+    padding-inline: 6px;
+  }
+}
 @container (max-width: 470px) {
   .mdp-read-text {
     display: none;
