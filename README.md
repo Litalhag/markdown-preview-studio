@@ -8,7 +8,7 @@
 
 ## See what changed
 
-When an agent rewrites a file, the new parts are marked in the text and in the table of contents. Jump between them with the arrows (a run of neighboring changed blocks is one stop). A small **Mark as read** button sits at the end of the current change (or the one under the mouse) and marks just that change, **Mark all as read** in the top bar clears everything. Marks stay until you clear them, even if you close the file. What you type yourself is not marked.
+When an agent rewrites a file, the new parts are marked in the text and in the table of contents. A run of neighboring changed blocks counts as one change. Each change has its own **Mark as read** button, so you can read them one by one. Or step through them with the arrows: the top bar shows where you are, like "2 of 3", and **Read, next** marks the current change and moves to the next one. **Mark all as read** clears everything. Marks stay until you clear them, even if you close the file. What you type yourself is not marked.
 
 ![New paragraphs marked in a plan, with task progress](images/changes.png)
 
@@ -44,12 +44,12 @@ Nothing showing? Another extension, such as Markdown Preview Enhanced, may be op
 
 ## Settings
 
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `markdownPreviewStudio.theme` | `paper` | `auto`, `paper`, `sand`, `blossom`, `mono`, `ocean`, `mint`, `midnight`, `forest`, `synth`, `dusk` or `contrast` |
-| `markdownPreviewStudio.contents` | `true` | Show the table of contents |
-| `markdownPreviewStudio.trackChanges` | `true` | Mark what changed since you last read the file |
-| `markdownPreviewStudio.autoDirection` | `true` | Set the direction of each paragraph by its language |
+| Setting                               | Default | What it does                                                                                                     |
+| ------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `markdownPreviewStudio.theme`         | `paper` | `auto`, `paper`, `sand`, `blossom`, `mono`, `ocean`, `mint`, `midnight`, `forest`, `synth`, `dusk` or `contrast` |
+| `markdownPreviewStudio.contents`      | `true`  | Show the table of contents                                                                                       |
+| `markdownPreviewStudio.trackChanges`  | `true`  | Mark what changed since you last read the file                                                                   |
+| `markdownPreviewStudio.autoDirection` | `true`  | Set the direction of each paragraph by its language                                                              |
 
 ## Privacy
 
