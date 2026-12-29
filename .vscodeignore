@@ -9,3 +9,4 @@ scripts/**
 CLAUDE.md
 .prettierrc.json
 .prettierignore
+.github/**

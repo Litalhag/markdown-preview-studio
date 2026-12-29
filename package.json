@@ -45,6 +45,7 @@
     "package": "npx @vscode/vsce package"
   },
   "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
     "markdown-it": "^15.1.0",
